@@ -1,0 +1,587 @@
+% ReviewLens — библиография литобзора (задача #4)
+% Проверено по первоисточникам 2026-12-15.
+% Теги (keywords): rl-core = в основной таблице; rl-method = методология оценки/разметки/юзабилити;
+% rl-gap = критично для формулировки research gap; rl-preprint = не рецензировано;
+% rl-later = пригодится позже, в таблицу пока не входит; rl-tech = техническая ссылка, не научный источник.
+
+% ===================== A. ABSA: постановка задачи =====================
+
+@inproceedings{pontiki2014semeval,
+  title     = {{SemEval}-2014 Task 4: Aspect Based Sentiment Analysis},
+  author    = {Pontiki, Maria and Galanis, Dimitris and Pavlopoulos, John and Papageorgiou, Harris and Androutsopoulos, Ion and Manandhar, Suresh},
+  booktitle = {Proceedings of the 8th International Workshop on Semantic Evaluation (SemEval 2014)},
+  pages     = {27--35},
+  year      = {2014},
+  address   = {Dublin, Ireland},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.3115/v1/S14-2004},
+  url       = {https://aclanthology.org/S14-2004/},
+  keywords  = {ReviewLens, rl-core, ABSA, restaurants},
+  annote    = {L1. Новый. Схема категорий для ресторанов (food, service, price, ambience) — основа нашей 6-аспектной схемы.}
+}
+
+@inproceedings{pontiki2016semeval,
+  title     = {{SemEval}-2016 Task 5: Aspect Based Sentiment Analysis},
+  author    = {Pontiki, Maria and Galanis, Dimitris and Papageorgiou, Haris and Androutsopoulos, Ion and Manandhar, Suresh and AL-Smadi, Mohammad and Al-Ayyoub, Mahmoud and Zhao, Yanyan and Qin, Bing and De Clercq, Orph{\'e}e and Hoste, V{\'e}ronique and Apidianaki, Marianna and Tannier, Xavier and Loukachevitch, Natalia and Kotelnikov, Evgeniy and Bel, Nuria and Jim{\'e}nez-Zafra, Salud Mar{\'i}a and Eryi{\u{g}}it, G{\"u}l{\c{s}}en},
+  booktitle = {Proceedings of the 10th International Workshop on Semantic Evaluation (SemEval-2016)},
+  pages     = {19--30},
+  year      = {2016},
+  address   = {San Diego, California},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/S16-1002},
+  url       = {https://aclanthology.org/S16-1002/},
+  keywords  = {ReviewLens, rl-core, ABSA, restaurants, Russian},
+  annote    = {L2 (было S1). 8 языков, 7 доменов; рестораны в т.ч. на русском.}
+}
+
+@article{hua2024systematic,
+  title     = {A systematic review of aspect-based sentiment analysis: domains, methods, and trends},
+  author    = {Hua, Yan Cathy and Denny, Paul and Wicker, J{\"o}rg and Taskova, Katerina},
+  journal   = {Artificial Intelligence Review},
+  volume    = {57},
+  pages     = {296},
+  year      = {2024},
+  doi       = {10.1007/s10462-024-10906-z},
+  keywords  = {ReviewLens, rl-core, ABSA, survey},
+  annote    = {L3 (было S2). 727 работ из 8 550; системная нехватка разнообразия доменов и датасетов.}
+}
+
+@inproceedings{fehle2023absa,
+  title     = {Aspect-Based Sentiment Analysis as a Multi-Label Classification Task on the Domain of {German} Hotel Reviews},
+  author    = {Fehle, Jakob and M{\"u}nster, Leonie and Schmidt, Thomas and Wolff, Christian},
+  booktitle = {Proceedings of the 19th Conference on Natural Language Processing (KONVENS 2023)},
+  pages     = {202--218},
+  year      = {2023},
+  address   = {Ingolstadt, Germany},
+  publisher = {Association for Computational Linguistics},
+  url       = {https://aclanthology.org/2023.konvens-main.21/},
+  keywords  = {ReviewLens, rl-core, ABSA, multilabel, hospitality},
+  annote    = {L4 (было S12). Мультилейбл-постановка как у нас; согласованность α 0,43–0,61.}
+}
+
+@inproceedings{scaria2024instructabsa,
+  title     = {{InstructABSA}: Instruction Learning for Aspect Based Sentiment Analysis},
+  author    = {Scaria, Kevin and Gupta, Himanshu and Goyal, Siddharth and Sawant, Saurabh and Mishra, Swaroop and Baral, Chitta},
+  booktitle = {Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 2: Short Papers)},
+  pages     = {720--736},
+  year      = {2024},
+  address   = {Mexico City, Mexico},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2024.naacl-short.63},
+  url       = {https://aclanthology.org/2024.naacl-short.63/},
+  keywords  = {ReviewLens, rl-core, ABSA, instruction-tuning},
+  annote    = {L5 (было S11). Направление на будущее; только английский SemEval.}
+}
+
+% ===================== B. Русский язык =====================
+
+@article{loukachevitch2015sentirueval,
+  title     = {{SentiRuEval}: Testing Object-oriented Sentiment Analysis Systems in {Russian}},
+  author    = {Loukachevitch, Natalia and Blinov, Pavel and Kotelnikov, Evgeniy and Rubtsova, Yuliya and Ivanov, Vladimir and Tutubalina, Elena},
+  journal   = {Computational Linguistics and Intellectual Technologies: Papers from the Annual International Conference ``Dialogue''},
+  volume    = {2},
+  number    = {14},
+  pages     = {3--15},
+  year      = {2015},
+  url       = {https://dialogue-conf.org/digests/dialog2015/materials/pdf/LoukachevitchNVetal.pdf},
+  keywords  = {ReviewLens, rl-core, ABSA, Russian, restaurants},
+  annote    = {L6 (было S14). Задача 1 — аспектный анализ отзывов о ресторанах и автомобилях на русском. В отчёте это было упущено.}
+}
+
+@inproceedings{rybakov2018absa,
+  title     = {Aspect-Based Sentiment Analysis of {Russian} Hotel Reviews},
+  author    = {Rybakov, Valery and Malafeev, Alexey},
+  booktitle = {Supplementary Proceedings of the 7th International Conference on Analysis of Images, Social Networks and Texts (AIST 2018)},
+  series    = {CEUR Workshop Proceedings},
+  volume    = {2268},
+  pages     = {75--84},
+  year      = {2018},
+  url       = {https://ceur-ws.org/Vol-2268/paper8.pdf},
+  keywords  = {ReviewLens, rl-core, ABSA, Russian, hospitality},
+  annote    = {L7 (было S13).}
+}
+
+@inproceedings{rogers2018rusentiment,
+  title     = {{RuSentiment}: An Enriched Sentiment Analysis Dataset for Social Media in {Russian}},
+  author    = {Rogers, Anna and Romanov, Alexey and Rumshisky, Anna and Volkova, Svitlana and Gronas, Mikhail and Gribov, Alex},
+  booktitle = {Proceedings of the 27th International Conference on Computational Linguistics},
+  pages     = {755--763},
+  year      = {2018},
+  address   = {Santa Fe, New Mexico, USA},
+  publisher = {Association for Computational Linguistics},
+  url       = {https://aclanthology.org/C18-1064/},
+  keywords  = {ReviewLens, rl-core, sentiment, Russian, annotation},
+  annote    = {L8 (было S3). 31 185 постов VK, Fleiss kappa 0,58.}
+}
+
+@article{smetanin2021deep,
+  title     = {Deep transfer learning baselines for sentiment analysis in {Russian}},
+  author    = {Smetanin, Sergey and Komarov, Mikhail},
+  journal   = {Information Processing \& Management},
+  volume    = {58},
+  number    = {3},
+  pages     = {102484},
+  year      = {2021},
+  doi       = {10.1016/j.ipm.2020.102484},
+  keywords  = {ReviewLens, rl-core, sentiment, Russian, transformers},
+  annote    = {L9. Заменяет S5 (Smetanin & Komarov 2019, CNN). Сравнение mBERT, RuBERT, multilingual USE на 7 русских датасетах.}
+}
+
+@inproceedings{kotelnikova2022lexicon,
+  title     = {Lexicon-Based Methods vs. {BERT} for Text Sentiment Analysis},
+  author    = {Kotelnikova, Anastasia and Paschenko, Danil and Bochenina, Klavdiya and Kotelnikov, Evgeny},
+  booktitle = {Analysis of Images, Social Networks and Texts (AIST 2021)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {13217},
+  pages     = {71--83},
+  year      = {2022},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-031-16500-9_7},
+  keywords  = {ReviewLens, rl-core, sentiment, Russian, baseline},
+  annote    = {L10 (было S4). 16 корпусов; RuBERT лучше в среднем, SO-CAL выигрывает на 4 из 16.}
+}
+
+@inproceedings{zmitrovich2024family,
+  title     = {A Family of Pretrained Transformer Language Models for {Russian}},
+  author    = {Zmitrovich, Dmitry and Abramov, Aleksandr and Kalmykov, Andrey and Kadulin, Vitaly and Tikhonova, Maria and Taktasheva, Ekaterina and Astafurov, Danil and Baushenko, Mark and Snegirev, Artem and Shavrina, Tatiana and Markov, Sergei S. and Mikhailov, Vladislav and Fenogenova, Alena},
+  booktitle = {Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING 2024)},
+  pages     = {507--524},
+  year      = {2024},
+  address   = {Torino, Italia},
+  publisher = {ELRA and ICCL},
+  url       = {https://aclanthology.org/2024.lrec-main.45/},
+  keywords  = {ReviewLens, rl-core, Russian, transformers},
+  annote    = {L11 (было S6). 13 русских моделей (ruBERT, ruRoBERTa, ruELECTRA, ruGPT-3, ruT5, FRED-T5).}
+}
+
+% ===================== C. Казахский язык и code-switching =====================
+
+@inproceedings{yeshpanov2024kazsandra,
+  title     = {{KazSAnDRA}: {Kazakh} Sentiment Analysis Dataset of Reviews and Attitudes},
+  author    = {Yeshpanov, Rustem and Varol, Huseyin Atakan},
+  booktitle = {Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING 2024)},
+  pages     = {9657--9667},
+  year      = {2024},
+  address   = {Torino, Italia},
+  publisher = {ELRA and ICCL},
+  url       = {https://aclanthology.org/2024.lrec-main.844/},
+  keywords  = {ReviewLens, rl-core, sentiment, Kazakh},
+  annote    = {L12 (было S8). 180 064 отзыва, 4 домена (без ресторанов); лучший F1 полярности 0,81 (XLM-R, RemBERT).}
+}
+
+@article{nurlybayeva2022kazakh,
+  title     = {{Kazakh} Text Generation using Neural Bag-of-Words Model for Sentiment Analysis},
+  author    = {Nurlybayeva, Assel and Almisreb, Ali Abd and Norzeli, Syamimi binti Mohd and Ali, Musab A. M.},
+  journal   = {Southeast Europe Journal of Soft Computing},
+  volume    = {11},
+  number    = {2},
+  pages     = {29--39},
+  year      = {2022},
+  url       = {https://core.ac.uk/download/590898223.pdf},
+  keywords  = {ReviewLens, rl-core, rl-gap, sentiment, Kazakh, restaurants, 2GIS},
+  annote    = {L13. Новый. 2 000 казахских отзывов о ресторанах Алматы с 2GIS, бинарная полярность. Ближайший аналог по данным.}
+}
+
+@misc{yeshpanov2026movie,
+  title         = {100,000+ Movie Reviews from {Kazakhstan}: {Russian}, {Kazakh}, and Code-Switched Texts},
+  author        = {Yeshpanov, Rustem},
+  year          = {2026},
+  eprint        = {2605.08600},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2605.08600},
+  keywords      = {ReviewLens, rl-core, rl-preprint, rl-gap, sentiment, Kazakh, Russian, code-switching},
+  annote        = {L14. Новый. Препринт. 100 502 отзыва kino.kz, ручная разметка языка (ru/kk/смешанный) и полярности.}
+}
+
+@misc{savelyev2026loanword,
+  title         = {Loanword or Switch? The Annotation Boundary, Not the Model, Drives {Kazakh}-{Russian} Code-Switching Identification},
+  author        = {Savelyev, Bogdan},
+  year          = {2026},
+  eprint        = {2608.00581},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2608.00581},
+  keywords      = {ReviewLens, rl-core, rl-preprint, rl-gap, code-switching, language-identification, Kazakh, Russian, 2GIS},
+  annote        = {L15. Новый. Препринт. Правило «заимствование vs переключение» для метки mixed; LID XLM-R macro-F1 0,966. Прямо влияет на наше определение mixed_ru_kk.}
+}
+
+@inproceedings{winata2023decades,
+  title     = {The Decades Progress on Code-Switching Research in {NLP}: A Systematic Survey on Trends and Challenges},
+  author    = {Winata, Genta Indra and Aji, Alham Fikri and Yong, Zheng Xin and Solorio, Thamar},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2023},
+  pages     = {2936--2978},
+  year      = {2023},
+  address   = {Toronto, Canada},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2023.findings-acl.185},
+  url       = {https://aclanthology.org/2023.findings-acl.185/},
+  keywords  = {ReviewLens, rl-core, code-switching, survey},
+  annote    = {L16. Новый. Обзор 400+ работ по code-switching.}
+}
+
+@inproceedings{aguilar2020lince,
+  title     = {{LinCE}: A Centralized Benchmark for Linguistic Code-switching Evaluation},
+  author    = {Aguilar, Gustavo and Kar, Sudipta and Solorio, Thamar},
+  booktitle = {Proceedings of the Twelfth Language Resources and Evaluation Conference},
+  pages     = {1803--1813},
+  year      = {2020},
+  address   = {Marseille, France},
+  publisher = {European Language Resources Association},
+  url       = {https://aclanthology.org/2020.lrec-1.223/},
+  keywords  = {ReviewLens, rl-core, code-switching, benchmark, evaluation},
+  annote    = {L17. Новый. Бенчмарк code-switching: LID, NER, POS, sentiment; 4 языковые пары (без kk-ru).}
+}
+
+@inproceedings{conneau2020unsupervised,
+  title     = {Unsupervised Cross-lingual Representation Learning at Scale},
+  author    = {Conneau, Alexis and Khandelwal, Kartikay and Goyal, Naman and Chaudhary, Vishrav and Wenzek, Guillaume and Guzm{\'a}n, Francisco and Grave, Edouard and Ott, Myle and Zettlemoyer, Luke and Stoyanov, Veselin},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  pages     = {8440--8451},
+  year      = {2020},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2020.acl-main.747},
+  url       = {https://aclanthology.org/2020.acl-main.747/},
+  keywords  = {ReviewLens, rl-core, multilingual, transformers, Kazakh},
+  annote    = {L18 (было S15). 100 языков CC-100, казахский включён (476M токенов, 6,4 GiB). Base 270M, Large 550M параметров.}
+}
+
+% ===================== D. Аналитика отзывов в Казахстане и смежные системы =====================
+
+@article{murzakhmetov2026aspect,
+  title     = {Aspect-Based Semantic Analysis of Tourist Preferences Across Multilingual Review Platforms: Evidence from {Kazakhstan}},
+  author    = {Murzakhmetov, Aslanbek and Bapanov, Arseniy and Satymbekov, Maxatbek and Beisov, Nurbol and Tungatarova, Aigul},
+  journal   = {Computers},
+  volume    = {15},
+  number    = {9},
+  pages     = {600},
+  year      = {2026},
+  doi       = {10.3390/computers15090600},
+  keywords  = {ReviewLens, rl-core, rl-gap, ABSA, Kazakh, Russian, 2GIS, tourism},
+  annote    = {L19. Новый. Самый близкий аналог: ABSA на ru/kk/en, 2GIS+Booking+TripAdvisor, 11 аспектов, kappa по языкам, lexicon vs TF-IDF SVM vs transformer. Смешанные отзывы отдельно не оценивались.}
+}
+
+@article{bapanov2026generative,
+  title     = {A Generative Aspect Sentiment Triplet Extraction Approach Using Fine-Tuned {LLMs}},
+  author    = {Bapanov, Arseniy and Murzakhmetov, Aslanbek and Beisov, Nurbol and Satymbekov, Maxatbek and Murotboyev, Mukhan},
+  journal   = {Informatics},
+  volume    = {13},
+  number    = {10},
+  pages     = {164},
+  year      = {2026},
+  doi       = {10.3390/informatics13100164},
+  keywords  = {ReviewLens, rl-core, rl-gap, ABSA, LLM, Kazakh, Russian, hospitality},
+  annote    = {L20. Новый. Отзывы Booking об отелях Алматы/Астаны/Шымкента, Qwen2.5-7B QLoRA, триплет-F1 0,869; русифицированный казахский сленг — 42% ошибок.}
+}
+
+@article{uysal2024almaty,
+  title     = {Analysis of {Almaty}'s Restaurant Reviews through Topic Modelling},
+  author    = {Uysal, Alper K{\"u}r{\c{s}}at and T{\"u}kenmez, Egemen G{\"u}ne{\c{s}} and Nurbulatovna, Madina Abdikarimova and Ba{\c{s}}aran, Murat Alper and Kantarci, Kemal and Kurmanbaevich, Turganbai Abdrassilov and Agytaevna, Kultay Adilova and Kaldybayulu, Kainar Kaldybay and Amirovna, Karlygash Aralbekova and Abdirazakov, Nurzhan},
+  journal   = {Academica Turistica},
+  volume    = {17},
+  number    = {2},
+  pages     = {143--162},
+  year      = {2024},
+  doi       = {10.26493/2335-4194.17.143-162},
+  keywords  = {ReviewLens, rl-core, rl-gap, restaurants, Kazakhstan, topic-modeling, Russian},
+  annote    = {L21. Новый. 13 208 отзывов TripAdvisor о ресторанах Алматы (en/ru), NMF + VADER; «Service Process» — самая проблемная тема.}
+}
+
+@inproceedings{jayakody2026sentimentlens,
+  title     = {{SentimentLens}: Reconciling Sentiment and Ratings via Dual-Modality in the Hospitality Sector},
+  author    = {Jayakody, Dineth and Thenahandi, Pasindu and Jayarathna, Sampath},
+  booktitle = {IEEE International Conference on Information Reuse and Integration for Data Science (IRI 2026)},
+  year      = {2026},
+  eprint    = {2606.00084},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2606.00084},
+  keywords  = {ReviewLens, rl-core, ABSA, hospitality, analytics},
+  annote    = {L22 (было S10). Принята на IEEE IRI 2026 (по сайту автора); в отчёте указано как препринт. Страницы/DOI ещё уточнить.}
+}
+
+% ===================== E. Методология: разметка, статистика, юзабилити =====================
+
+@article{cohen1960coefficient,
+  title     = {A Coefficient of Agreement for Nominal Scales},
+  author    = {Cohen, Jacob},
+  journal   = {Educational and Psychological Measurement},
+  volume    = {20},
+  number    = {1},
+  pages     = {37--46},
+  year      = {1960},
+  doi       = {10.1177/001316446002000104},
+  keywords  = {ReviewLens, rl-method, annotation, agreement},
+  annote    = {M1. Cohen's kappa — метрика согласованности двух разметчиков.}
+}
+
+@article{artstein2008intercoder,
+  title     = {Inter-Coder Agreement for Computational Linguistics},
+  author    = {Artstein, Ron and Poesio, Massimo},
+  journal   = {Computational Linguistics},
+  volume    = {34},
+  number    = {4},
+  pages     = {555--596},
+  year      = {2008},
+  doi       = {10.1162/coli.07-034-R2},
+  keywords  = {ReviewLens, rl-method, annotation, agreement},
+  annote    = {M2. Обзор kappa / alpha и как их интерпретировать.}
+}
+
+@inproceedings{dror2018hitchhiker,
+  title     = {The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing},
+  author    = {Dror, Rotem and Baumer, Gili and Shlomov, Segev and Reichart, Roi},
+  booktitle = {Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {1383--1392},
+  year      = {2018},
+  address   = {Melbourne, Australia},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/P18-1128},
+  url       = {https://aclanthology.org/P18-1128/},
+  keywords  = {ReviewLens, rl-method, evaluation, statistics},
+  annote    = {M3. Выбор теста значимости (bootstrap, permutation) при сравнении моделей.}
+}
+
+@misc{donhauser2026annotation,
+  title         = {Annotation Quality in Aspect-Based Sentiment Analysis: A Case Study Comparing Experts, Students, Crowdworkers, and Large Language Models},
+  author        = {Donhauser, Niklas and Fehle, Jakob and Hellwig, Nils Constantin and Weinberger, Markus and Kruschwitz, Udo and Wolff, Christian},
+  year          = {2026},
+  eprint        = {2605.03624},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2605.03624},
+  keywords      = {ReviewLens, rl-method, rl-preprint, annotation, ABSA, restaurants, LLM},
+  annote        = {M4. Препринт. Немецкие отзывы о ресторанах; эксперты vs студенты vs краудворкеры vs LLM.}
+}
+
+@article{bangor2008empirical,
+  title     = {An Empirical Evaluation of the System Usability Scale},
+  author    = {Bangor, Aaron and Kortum, Philip T. and Miller, James T.},
+  journal   = {International Journal of Human--Computer Interaction},
+  volume    = {24},
+  number    = {6},
+  pages     = {574--594},
+  year      = {2008},
+  doi       = {10.1080/10447310802205776},
+  keywords  = {ReviewLens, rl-method, usability, SUS},
+  annote    = {M5. ~10 лет данных SUS; интерпретация баллов (обоснование цели SUS >= 70).}
+}
+
+@incollection{brooke1996sus,
+  title     = {{SUS}: A ``Quick and Dirty'' Usability Scale},
+  author    = {Brooke, John},
+  booktitle = {Usability Evaluation in Industry},
+  editor    = {Jordan, Patrick W. and Thomas, B. and Weerdmeester, Bernard A. and McClelland, Ian L.},
+  pages     = {189--194},
+  year      = {1996},
+  publisher = {Taylor \& Francis},
+  address   = {London},
+  keywords  = {ReviewLens, rl-method, usability, SUS},
+  annote    = {M6. Оригинальный опросник SUS из 10 пунктов.}
+}
+
+% ===================== F. Позже / технические ссылки (в таблицу не входят) =====================
+
+@inproceedings{wu2025mabsa,
+  title     = {{M-ABSA}: A Multilingual Dataset for Aspect-Based Sentiment Analysis},
+  author    = {Wu, ChengYan and Ma, Bolei and Liu, Yihong and Zhang, Zheyu and Deng, Ningyuan and Li, Yanshu and Chen, Baolan and Zhang, Yi and Xue, Yun and Plank, Barbara},
+  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing},
+  pages     = {2530--2557},
+  year      = {2025},
+  address   = {Suzhou, China},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.emnlp-main.128},
+  url       = {https://aclanthology.org/2025.emnlp-main.128/},
+  keywords  = {ReviewLens, rl-later, ABSA, multilingual},
+  annote    = {21 язык, 7 доменов, параллельный (перевод + проверка). Проверить, есть ли ru/kk — если есть, перенести в таблицу.}
+}
+
+@inproceedings{nugumanova2022sentiment,
+  title     = {Sentiment Analysis of Reviews in {Kazakh} With Transfer Learning Techniques},
+  author    = {Nugumanova, Aliya and Baiburin, Yerzhan and Alimzhanov, Yermek},
+  booktitle = {2022 International Conference on Smart Information Systems and Technologies (SIST)},
+  year      = {2022},
+  address   = {Nur-Sultan, Kazakhstan},
+  publisher = {IEEE},
+  doi       = {10.1109/SIST54437.2022.9945811},
+  keywords  = {ReviewLens, rl-later, sentiment, Kazakh, 2GIS},
+  annote    = {Прочитать полный текст (IEEE) — данные с 2GIS; аннотация не найдена в открытом доступе.}
+}
+
+@misc{borisov2025lowresource,
+  title         = {Low-resource Machine Translation for Code-switched {Kazakh}-{Russian} Language Pair},
+  author        = {Borisov, Maksim and Kozhirbayev, Zhanibek and Malykh, Valentin},
+  year          = {2025},
+  eprint        = {2503.20007},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2503.20007},
+  keywords      = {ReviewLens, rl-later, rl-preprint, code-switching, Kazakh, Russian},
+  annote        = {Корпус KRCS: 618 смешанных kk-ru предложений, два двуязычных разметчика. Пример протокола разметки смешанного текста.}
+}
+
+@misc{grootendorst2022bertopic,
+  title         = {{BERTopic}: Neural topic modeling with a class-based {TF-IDF} procedure},
+  author        = {Grootendorst, Maarten},
+  year          = {2022},
+  eprint        = {2203.05794},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  doi           = {10.48550/arXiv.2203.05794},
+  keywords      = {ReviewLens, rl-later, rl-preprint, topic-modeling},
+  annote        = {Было S9. Убрано из таблицы: тематическое моделирование не входит в MVP. Оставлено на случай discovery-фичи.}
+}
+
+@misc{cointegrated_rubert_tiny2,
+  title        = {rubert-tiny2},
+  author       = {{cointegrated}},
+  howpublished = {Hugging Face model card},
+  url          = {https://huggingface.co/cointegrated/rubert-tiny2},
+  keywords     = {ReviewLens, rl-tech, Russian, transformers},
+  annote       = {Было S7. Убрано из таблицы: model card не научный источник. Цитировать только в описании эксперимента E4.}
+}
+
+% ===================== E. Добавлено после проверки Scopus (2026-12-15) =====================
+
+@inproceedings{matlatipov2024uzabsa,
+  title     = {{UzABSA}: Aspect-Based Sentiment Analysis for the {Uzbek} Language},
+  author    = {Matlatipov, Sanatbek Gayratovich and Rajabov, Jaloliddin and Kuriyozov, Elmurod and Aripov, Mersaid},
+  booktitle = {Proceedings of the 3rd Annual Meeting of the Special Interest Group on Under-resourced Languages @ LREC-COLING 2024},
+  pages     = {394--403},
+  year      = {2024},
+  address   = {Torino, Italia},
+  publisher = {ELRA and ICCL},
+  doi       = {10.63317/2sriwt3ca358},
+  url       = {https://aclanthology.org/2024.sigul-1.47/},
+  keywords  = {ReviewLens, rl-core, rl-gap, ABSA, restaurants, Uzbek, Turkic},
+  annote    = {L23. Новый (из Scopus). 3500 узбекских отзывов о ресторанах, аспекты + полярность, κ и α. Ближайший тюркский датасет ресторанного ABSA.}
+}
+
+@inproceedings{lee2026dimabsa,
+  title     = {{DimABSA}: Building Multilingual and Multidomain Datasets for Dimensional Aspect-Based Sentiment Analysis},
+  author    = {Lee, Lung-Hao and Yu, Liang-Chih and Loukachevitch, Natalia and Alimova, Ilseyar and others},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (ACL 2026), Long Papers},
+  year      = {2026},
+  publisher = {Association for Computational Linguistics},
+  eprint    = {2601.23022},
+  archivePrefix = {arXiv},
+  url       = {https://aclanthology.org/2026.acl-long.1881/},
+  keywords  = {ReviewLens, rl-core, ABSA, restaurants, Russian, Tatar, Turkic, benchmark},
+  annote    = {L24. Новый (найден веб-проверкой, не в Scopus). 76 958 аспектов, 6 языков (ru, tt и др.), 4 домена. Список авторов сокращён (and others); страницы и DOI не проверены.}
+}
+
+@article{bui2026llmtas,
+  title     = {An analytical approach to sentiment extraction and decision-making using fine-tuned large language models},
+  author    = {Bui, Hien and Ho, Thanh and Nguyen, Huong and Bui, An},
+  journal   = {Decision Analytics Journal},
+  volume    = {19},
+  pages     = {100717},
+  year      = {2026},
+  publisher = {Elsevier},
+  doi       = {10.1016/j.dajour.2026.100717},
+  keywords  = {ReviewLens, rl-core, ABSA, restaurants, multilingual, LLM},
+  annote    = {L25. Новый (из Scopus). TAS-триплеты на уровне абзаца, SemEval-2016 Restaurant, 6 языков (по вторичному пересказу: nl, en, fr, ru, es, tr; проверить по полному тексту). Gemma 2 9B F1 70.29 vs mT5-base 58.54.}
+}
+
+@inproceedings{fong2026xasqp,
+  title     = {Cross-Lingual Aspect Sentiment Quad Prediction Using {mT5} with a Restaurant Review Summarization System},
+  author    = {Fong, Zi Heng and Mallikarachchi, Dilshani},
+  booktitle = {2026 IEEE 9th International Conference on Signal and Image Processing Applications (ICSIPA)},
+  year      = {2026},
+  publisher = {IEEE},
+  doi       = {10.1109/ICSIPA69622.2026.11720098},
+  keywords  = {ReviewLens, rl-core, ABSA, restaurants, cross-lingual, system},
+  annote    = {L26. Новый (из Scopus). Веб-система Eatlytics для сводки ресторанных отзывов, 90% участников готовы пользоваться. Прецедент для юзабилити-теста (#40) и матрицы систем (#5).}
+}
+
+@inproceedings{smid2026czech,
+  title     = {Extending {Czech} Aspect-Based Sentiment Analysis with Opinion Terms: Dataset and {LLM} Benchmarks},
+  author    = {{\v{S}}m{\'\i}d, Jakub and P{\v{r}}ib{\'a}{\v{n}}, Pavel and Kr{\'a}l, Pavel},
+  booktitle = {Proceedings of the Language Resources and Evaluation Conference (LREC 2026)},
+  pages     = {7973--7984},
+  year      = {2026},
+  publisher = {ELRA},
+  doi       = {10.63317/4hkzdnwfztkz},
+  eprint    = {2602.22730},
+  archivePrefix = {arXiv},
+  keywords  = {ReviewLens, rl-core, ABSA, restaurants, Czech, cross-lingual},
+  annote    = {L27. Новый (из Scopus). Чешский ресторанный ABSA, перевод + выравнивание меток через LLM как способ расширять данные.}
+}
+
+@inproceedings{yessenbayev2020kaznlp,
+  title     = {{KazNLP}: A Pipeline for Automated Processing of Texts Written in {Kazakh} Language},
+  author    = {Yessenbayev, Zhandos and Kozhirbayev, Zhanibek and Makazhanov, Aibek},
+  booktitle = {Speech and Computer (SPECOM 2020)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12335},
+  pages     = {657--666},
+  year      = {2020},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-030-60276-5_63},
+  keywords  = {ReviewLens, rl-core, Kazakh, preprocessing, language-identification, code-switching},
+  annote    = {L28. Новый (из Scopus). Нормализация, токенизация, определение языка для казахского пользовательского текста. Кандидат на предобработку (#14, #15).}
+}
+
+% ===================== F. Прочитать позже (из Scopus, 2026-12-15) =====================
+
+@inproceedings{vanthin2022monolingual,
+  title     = {Investigating Monolingual and Multilingual {BERT} Models for {Vietnamese} Aspect Category Detection},
+  author    = {Van Thin, Dang and Hao, Duong Ngoc and Hoang, Vu Xuan and Nguyen, Ngan Luu-Thuy},
+  booktitle = {Proceedings of the 2022 RIVF International Conference on Computing and Communication Technologies (RIVF)},
+  pages     = {130--135},
+  year      = {2022},
+  publisher = {IEEE},
+  doi       = {10.1109/RIVF55975.2022.10013792},
+  keywords  = {ReviewLens, rl-later, ABSA, restaurants, monolingual-vs-multilingual},
+  annote    = {Read later. PhoBERT против мультиязычных BERT на ресторанах и отелях; аргумент для сравнения E4 и E3.}
+}
+
+@article{suryabrata2026jakarta,
+  title     = {Aspect-Based Sentiment Analysis of Multilingual Hotel Reviews in {Jakarta} Using Multilingual Transformer Models: A Comparative Study of Multilingual {BERT} and Cross-Lingual {RoBERTa}},
+  author    = {Suryabrata, Arghanta Wijna and Spits Warnars, Harco Leslie Hendric and Muyeba, Maybin K.},
+  journal   = {Ing{\'e}nierie des Syst{\`e}mes d'Information},
+  volume    = {31},
+  number    = {1},
+  pages     = {123--135},
+  year      = {2026},
+  doi       = {10.18280/isi.310112},
+  keywords  = {ReviewLens, rl-later, ABSA, hotels, code-mixed, XLM-R},
+  annote    = {Read later. mBERT vs XLM-R на 96k+ отзывах отелей Джакарты; проверить, как размечены аспекты.}
+}
+
+@inproceedings{zhao2025active,
+  title     = {Active Learning-Driven Fine-Grained Sentiment Analysis for Small Food Delivery Businesses with Minimal Annotations},
+  author    = {Zhao, Jiheng},
+  booktitle = {Proceedings of the 2025 9th International Conference on Electronic Information Technology and Computer Engineering (EITCE 2025)},
+  pages     = {397--402},
+  year      = {2025},
+  publisher = {ACM},
+  doi       = {10.1145/3766671.3766742},
+  keywords  = {ReviewLens, rl-later, active-learning, annotation, restaurants},
+  annote    = {Read later. Active learning сокращает разметку на 60% (китайские отзывы о доставке еды); может помочь с бюджетом разметки в #17.}
+}
+
+@article{iswari2025hybrid,
+  title     = {Enhancing Aspect-Based Sentiment Analysis in Tourism Reviews Through Hybrid Data Augmentation},
+  author    = {Iswari, Ni Made Satvika and Afriliana, Nunik},
+  journal   = {Journal of Applied Data Sciences},
+  volume    = {6},
+  number    = {3},
+  pages     = {2192--2206},
+  year      = {2025},
+  doi       = {10.47738/jads.v6i3.842},
+  keywords  = {ReviewLens, rl-later, code-mixing, augmentation, tourism},
+  annote    = {Read later. Индонезийско-английские смешанные отзывы, аугментация, κ = 0.78; всего 398 отзывов.}
+}
+
+@article{tripathy2026landscape,
+  title     = {Traversing the landscape of aspect-based sentiment analysis: Delving deeper into techniques, trends, and future directions},
+  author    = {Tripathy, Gyananjaya and Sharaff, Aakanksha},
+  journal   = {Computer Science Review},
+  volume    = {60},
+  pages     = {100885},
+  year      = {2026},
+  publisher = {Elsevier},
+  doi       = {10.1016/j.cosrev.2025.100885},
+  keywords  = {ReviewLens, rl-later, ABSA, survey},
+  annote    = {Read later. Второй обзор ABSA рядом с L3 (Hua 2024); необязателен.}
+}
