@@ -1,13 +1,22 @@
 # IDE & OS Files
 .vscode/
 .idea/
+*.iml
 .DS_Store
 Thumbs.db
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
 
 # Frontend
 src/frontend/node_modules/
 src/frontend/dist/
-src/frontend/.env
+src/frontend/coverage/
 
 # Backend (Java / Spring Boot)
 src/backend/target/
@@ -15,7 +24,23 @@ src/backend/*.jar
 src/backend/application-secret.properties
 
 # ML Service (Python)
-src/ml-service/__pycache__/
-src/ml-service/venv/
-src/ml-service/.env
+__pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# Trained models
+src/ml-service/models/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.joblib
+*.pkl
+
+# Raw data dumps
+data/raw/
+*.dump
