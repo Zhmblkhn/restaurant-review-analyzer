@@ -11,6 +11,13 @@ React + TypeScript + Vite.
 
     npm install
     copy .env.example .env
+
+    # Windows (cmd)
+    copy .env.example .env
+
+    # Linux / macOS
+    cp .env.example .env
+    
     npm run dev
 
 Open http://localhost:5173
