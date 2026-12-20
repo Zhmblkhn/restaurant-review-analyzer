@@ -28,6 +28,16 @@ The platform is specifically designed to process texts in Russian, Kazakh, and m
 
 Environment files, trained models and raw data dumps are not stored in the repository.
 
+## Local Startup
+Docker with Compose is required.
+
+1. Copy `.env.example` to `.env` and set your own `DB_PASSWORD`. If port 8080 or 5432 is busy, change `SERVER_PORT` or `DB_PORT`.
+2. Run `docker compose up --build`.
+3. Open http://localhost:8080/health, the answer should be `{"status":"ok"}`.
+
+The database is stored in the `db_data` volume and survives restarts. `docker compose down` stops the services, `docker compose down -v` also deletes the data.
+The frontend and the ML service are in the `full` profile until their Dockerfiles are added: `docker compose --profile full up --build`.
+
 ## System Prototype (UX)
 The interactive map-first prototype is available at the following link:
 [Figma Prototype: ReviewLens](https://www.figma.com/proto/ipjaR2S6O2tREbeMLZ9ovc/ReviewLens-%E2%80%94-Astana-Branch-Analytics-UX-%7C-Bilingual-MVP?node-id=2-27&p=f&t=PothkLp4mmfbt0bp-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A2)
