@@ -19,9 +19,14 @@ The platform is specifically designed to process texts in Russian, Kazakh, and m
 * **ML / NLP:** Python, FastAPI, XLM-R (Transformers), TF-IDF.
 
 ## Repository Structure
-* `docs/` - Project documentation, requirements
+* `docs/` - Project documentation, requirements and research notes.
 * `diagrams/` - Architectural diagrams (System Context, Use Cases, ERD, Component, Sequence) in PNG and source .drawio formats.
-* `src/` - Source code for the system (Frontend, Backend, ML service - currently in development).
+* `src/frontend/` - React + TypeScript web client.
+* `src/backend/` - Spring Boot REST API and database migrations.
+* `src/ml-service/` - FastAPI service for aspect-based sentiment analysis.
+* `tests/` - Tests for the backend, frontend and ML service.
+
+Environment files, trained models and raw data dumps are not stored in the repository.
 
 ## System Prototype (UX)
 The interactive map-first prototype is available at the following link:
