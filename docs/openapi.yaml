@@ -1,0 +1,720 @@
+openapi: 3.1.0
+info:
+  title: ReviewLens API
+  version: 1.0.0
+  description: |
+    REST API of the ReviewLens backend.
+
+    - Field names are in snake_case, dates are ISO 8601 (`2026-10-01`), time is in UTC.
+    - Every endpoint except login needs the header `Authorization: Bearer <token>`.
+    - A branch the user has no access to returns 403. A branch that does not exist does the same, so ids of other chains cannot be guessed.
+    - All errors have the same format: `code`, `message`, `details`.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: users
+  - name: branches
+  - name: reviews
+  - name: analytics
+  - name: import
+
+paths:
+  /v1/auth/login:
+    post:
+      tags: [auth]
+      summary: Log in with email and password
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Access token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/auth/me:
+    get:
+      tags: [auth]
+      summary: Current user
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/users:
+    get:
+      tags: [users]
+      summary: Users of the organization
+      description: Owner and administrator only.
+      operationId: listUsers
+      responses:
+        '200':
+          description: Users sorted by email
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [users]
+      summary: Add a user to the organization
+      description: Owner and administrator only.
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateUserRequest' }
+      responses:
+        '201':
+          description: Created user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/users/{id}/branches:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags: [users]
+      summary: Replace the branches assigned to a manager
+      description: Owner and administrator only.
+      operationId: assignBranches
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: '#/components/schemas/BranchAssignment' }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/branches:
+    get:
+      tags: [branches]
+      summary: Branches visible to the current user
+      operationId: listBranches
+      responses:
+        '200':
+          description: Branches sorted by name
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Branch' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [branches]
+      summary: Add a branch
+      description: Owner and administrator only.
+      operationId: createBranch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchRequest' }
+      responses:
+        '201':
+          description: Created branch
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Branch' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/branches/map:
+    get:
+      tags: [branches]
+      summary: Active branches with coordinates and short indicators for map pins
+      description: Not available to administrators.
+      operationId: listMapBranches
+      responses:
+        '200':
+          description: Map pins
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MapBranch' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/branches/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [branches]
+      summary: One branch
+      operationId: getBranch
+      responses:
+        '200':
+          description: Branch
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Branch' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [branches]
+      summary: Update or archive a branch
+      description: Owner and administrator only.
+      operationId: updateBranch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchRequest' }
+      responses:
+        '200':
+          description: Updated branch
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Branch' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/reviews:
+    get:
+      tags: [reviews]
+      summary: Reviews with filters, newest first
+      description: Not available to administrators.
+      operationId: listReviews
+      parameters:
+        - $ref: '#/components/parameters/BranchIds'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/LanguageFilter'
+        - $ref: '#/components/parameters/PlatformFilter'
+        - $ref: '#/components/parameters/AspectFilter'
+        - $ref: '#/components/parameters/PolarityFilter'
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Page of reviews
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/reviews/export:
+    get:
+      tags: [reviews]
+      summary: Filtered reviews as a CSV file
+      description: Takes the same filters as the review list. Not available to administrators.
+      operationId: exportReviews
+      parameters:
+        - $ref: '#/components/parameters/BranchIds'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/LanguageFilter'
+        - $ref: '#/components/parameters/PlatformFilter'
+        - $ref: '#/components/parameters/AspectFilter'
+        - $ref: '#/components/parameters/PolarityFilter'
+      responses:
+        '200':
+          description: CSV in UTF-8
+          content:
+            text/csv:
+              schema: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/analytics/aspects:
+    get:
+      tags: [analytics]
+      summary: Sentiment by aspect for the selected branches and period
+      description: Not available to administrators.
+      operationId: getAspectAnalytics
+      parameters:
+        - $ref: '#/components/parameters/BranchIds'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Aggregated results, always with all six aspects
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AspectAnalytics' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/analytics/compare:
+    get:
+      tags: [analytics]
+      summary: Compare at least two branches over the same period
+      description: Owner only.
+      operationId: compareBranches
+      parameters:
+        - name: branch_id
+          in: query
+          required: true
+          description: Repeat the parameter for every branch
+          schema:
+            type: array
+            minItems: 2
+            maxItems: 10
+            items: { type: integer, format: int64 }
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: One result per branch, in the requested order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/BranchAnalytics' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/import-jobs:
+    get:
+      tags: [import]
+      summary: Latest imports of a branch
+      operationId: listImportJobs
+      parameters:
+        - name: branch_id
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Up to 50 jobs, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ImportJob' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [import]
+      summary: Upload a CSV file with reviews for a branch
+      description: |
+        Owner, administrator, or a manager who is allowed to import for this branch.
+        The file format is described in docs/csv-format.md.
+      operationId: createImportJob
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [branch_id, file]
+              properties:
+                branch_id: { type: integer, format: int64 }
+                file: { type: string, format: binary }
+      responses:
+        '202':
+          description: The file is accepted, the job is queued
+          headers:
+            Location:
+              description: Status URL of the job
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportJob' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413':
+          description: The file is too large
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /v1/import-jobs/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [import]
+      summary: Job status with row counts and rejected rows
+      operationId: getImportJob
+      responses:
+        '200':
+          description: Job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportJobDetails' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/import-jobs/{id}/errors:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [import]
+      summary: Rejected rows as a CSV file
+      operationId: downloadImportErrors
+      responses:
+        '200':
+          description: CSV in UTF-8
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    BranchIds:
+      name: branch_id
+      in: query
+      description: Repeat the parameter to select several branches. All visible branches if omitted.
+      schema:
+        type: array
+        items: { type: integer, format: int64 }
+    From:
+      name: from
+      in: query
+      description: First day of the period, inclusive
+      schema: { type: string, format: date }
+    To:
+      name: to
+      in: query
+      description: Last day of the period, inclusive
+      schema: { type: string, format: date }
+    LanguageFilter:
+      name: language
+      in: query
+      schema: { $ref: '#/components/schemas/Language' }
+    PlatformFilter:
+      name: platform
+      in: query
+      schema: { $ref: '#/components/schemas/Platform' }
+    AspectFilter:
+      name: aspect
+      in: query
+      schema: { $ref: '#/components/schemas/AspectCode' }
+    PolarityFilter:
+      name: polarity
+      in: query
+      description: |
+        Together with `aspect` selects reviews where this aspect has this polarity.
+        Without `aspect` any aspect with this polarity is enough.
+      schema: { $ref: '#/components/schemas/Polarity' }
+
+  responses:
+    BadRequest:
+      description: Invalid input
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Missing, expired or wrong credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: The role does not allow this action or the user has no access to the branch
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Such a record already exists
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    AspectCode:
+      type: string
+      enum: [food, service, price, atmosphere, cleanliness, speed]
+    Polarity:
+      type: string
+      enum: [positive, neutral, negative]
+    Language:
+      type: string
+      enum: [ru, kk, mixed_ru_kk, uncertain]
+    Platform:
+      type: string
+      enum: [2gis, google, dataset, other]
+    Role:
+      type: string
+      enum: [owner, branch_manager, administrator]
+    BranchStatus:
+      type: string
+      enum: [active, archived]
+    ProcessingStatus:
+      type: string
+      description: |
+        `pending` waits for the ML service, `skipped` has a rating but no text.
+      enum: [pending, analyzed, failed, skipped]
+    ImportStatus:
+      type: string
+      enum: [queued, running, completed, completed_with_errors, failed]
+
+    Error:
+      type: object
+      required: [code, message, details]
+      properties:
+        code:
+          type: string
+          description: Name of the HTTP status in lower case
+          example: bad_request
+        message: { type: string, example: Check the highlighted fields }
+        details:
+          type: array
+          description: Wrong fields, empty for other errors
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string, example: email }
+              message: { type: string, example: must not be blank }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    LoginResponse:
+      type: object
+      required: [access_token, token_type, expires_in, user]
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, enum: [Bearer] }
+        expires_in: { type: integer, description: Seconds }
+        user: { $ref: '#/components/schemas/User' }
+
+    Organization:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    BranchAssignment:
+      type: object
+      required: [branch_id, can_import]
+      properties:
+        branch_id: { type: integer, format: int64 }
+        can_import: { type: boolean }
+    User:
+      type: object
+      required: [id, email, full_name, role, organization, branches]
+      properties:
+        id: { type: integer, format: int64 }
+        email: { type: string, format: email }
+        full_name: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        organization: { $ref: '#/components/schemas/Organization' }
+        branches:
+          type: array
+          description: Assigned branches, filled for managers only
+          items: { $ref: '#/components/schemas/BranchAssignment' }
+    CreateUserRequest:
+      type: object
+      required: [email, full_name, password, role]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        full_name: { type: string, maxLength: 255 }
+        password: { type: string, format: password, minLength: 8, maxLength: 72 }
+        role: { $ref: '#/components/schemas/Role' }
+
+    BranchRequest:
+      type: object
+      required: [external_code, name, address]
+      properties:
+        external_code:
+          type: string
+          maxLength: 64
+          description: Code of the branch in CSV files, unique inside the organization
+        name: { type: string, maxLength: 255 }
+        address: { type: string, maxLength: 500 }
+        latitude: { type: [number, 'null'], minimum: -90, maximum: 90 }
+        longitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
+        status: { $ref: '#/components/schemas/BranchStatus' }
+    Branch:
+      type: object
+      required: [id, external_code, name, address, status]
+      properties:
+        id: { type: integer, format: int64 }
+        external_code: { type: string }
+        name: { type: string }
+        address: { type: string }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        status: { $ref: '#/components/schemas/BranchStatus' }
+    MapBranch:
+      type: object
+      required: [id, name, address, latitude, longitude, review_count]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        address: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        review_count: { type: integer }
+        average_rating: { type: [number, 'null'] }
+        negative_share:
+          type: [number, 'null']
+          description: Share of analyzed reviews with at least one negative aspect, from 0 to 1
+
+    AspectResult:
+      type: object
+      required: [code, polarity]
+      properties:
+        code: { $ref: '#/components/schemas/AspectCode' }
+        polarity: { $ref: '#/components/schemas/Polarity' }
+        confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+    Review:
+      type: object
+      required: [id, branch_id, platform, review_date, language, text, processing_status, aspects]
+      properties:
+        id: { type: integer, format: int64 }
+        branch_id: { type: integer, format: int64 }
+        platform: { $ref: '#/components/schemas/Platform' }
+        external_id: { type: [string, 'null'] }
+        author: { type: [string, 'null'] }
+        review_date: { type: string, format: date }
+        language: { $ref: '#/components/schemas/Language' }
+        rating: { type: [number, 'null'], minimum: 1, maximum: 5 }
+        text: { type: string }
+        processing_status: { $ref: '#/components/schemas/ProcessingStatus' }
+        model_version: { type: [string, 'null'] }
+        overall_polarity:
+          anyOf:
+            - $ref: '#/components/schemas/Polarity'
+            - type: 'null'
+        aspects:
+          type: array
+          items: { $ref: '#/components/schemas/AspectResult' }
+    ReviewPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Review' }
+        page: { type: integer }
+        size: { type: integer }
+        total: { type: integer, format: int64 }
+
+    AspectStats:
+      type: object
+      required: [code, mentions, positive, neutral, negative]
+      properties:
+        code: { $ref: '#/components/schemas/AspectCode' }
+        mentions: { type: integer, description: Analyzed reviews that mention the aspect }
+        positive: { type: integer }
+        neutral: { type: integer }
+        negative: { type: integer }
+        mention_share:
+          type: [number, 'null']
+          description: mentions / analyzed_count, null if nothing is analyzed
+        negative_share:
+          type: [number, 'null']
+          description: negative / mentions, null if there are no mentions
+    AspectAnalytics:
+      type: object
+      required: [review_count, analyzed_count, aspects]
+      properties:
+        from: { type: [string, 'null'], format: date }
+        to: { type: [string, 'null'], format: date }
+        review_count: { type: integer }
+        analyzed_count: { type: integer }
+        average_rating: { type: [number, 'null'] }
+        aspects:
+          type: array
+          items: { $ref: '#/components/schemas/AspectStats' }
+    BranchAnalytics:
+      type: object
+      required: [branch_id, branch_name, analytics]
+      properties:
+        branch_id: { type: integer, format: int64 }
+        branch_name: { type: string }
+        analytics: { $ref: '#/components/schemas/AspectAnalytics' }
+
+    ImportJob:
+      type: object
+      required: [id, branch_id, file_name, status, total, accepted, duplicates, rejected, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        branch_id: { type: integer, format: int64 }
+        file_name: { type: string }
+        status: { $ref: '#/components/schemas/ImportStatus' }
+        total: { type: integer }
+        accepted: { type: integer }
+        duplicates: { type: integer, description: Rows skipped because the review is already saved }
+        rejected: { type: integer }
+        failure_reason: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        finished_at: { type: [string, 'null'], format: date-time }
+    ImportRowError:
+      type: object
+      required: [row_number, reason]
+      properties:
+        row_number: { type: integer, description: 'Row in the file, the header is row 1' }
+        reason: { type: string }
+    ImportJobDetails:
+      allOf:
+        - $ref: '#/components/schemas/ImportJob'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items: { $ref: '#/components/schemas/ImportRowError' }
