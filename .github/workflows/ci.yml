@@ -48,7 +48,7 @@ jobs:
           npm test --if-present
           npm run build
 
-  # Does nothing until the ML service is added.
+  # Runs the tests once src/ml-service/pyproject.toml is added (#97).
   ml-service:
     runs-on: ubuntu-latest
     defaults:
@@ -59,9 +59,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Lint and test
-        if: hashFiles('src/ml-service/requirements.txt') != ''
+      - name: Tests
+        if: hashFiles('src/ml-service/pyproject.toml') != ''
         run: |
-          pip install -r requirements.txt ruff pytest
-          ruff check .
+          pip install -e ".[dev]"
           pytest
