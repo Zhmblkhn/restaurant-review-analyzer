@@ -80,6 +80,30 @@ public abstract class ApiTest {
         return "Bearer " + tokens.createToken(user.getId());
     }
 
+    /** Adds a review to the source "2gis" and returns its id. */
+    protected long addReview(Branch branch, String externalId, int rating) {
+        jdbc.update("insert into sources (branch_id, platform) values (?, '2gis') on conflict do nothing",
+                branch.getId());
+        return jdbc.queryForObject("""
+                insert into reviews (source_id, branch_id, external_id, review_date, language, rating, text,
+                                     content_hash)
+                select id, branch_id, ?, date '2026-10-01', 'ru', ?, 'Отзыв ' || ?, ?
+                from sources where branch_id = ? and platform = '2gis'
+                returning id
+                """, Long.class, externalId, rating, externalId, externalId, branch.getId());
+    }
+
+    /** Adds a result of the model "test-1" to the review. */
+    protected void addAspect(long reviewId, String aspect, String polarity) {
+        jdbc.update("insert into analyses (review_id, model_version) values (?, 'test-1') on conflict do nothing",
+                reviewId);
+        jdbc.update("""
+                insert into aspect_results (analysis_id, aspect_code, polarity, confidence)
+                select id, ?, ?, 0.9 from analyses where review_id = ? and model_version = 'test-1'
+                """, aspect, polarity, reviewId);
+        jdbc.update("update reviews set processing_status = 'analyzed' where id = ?", reviewId);
+    }
+
     private User createUser(Organization organization, String email, Role role) {
         return users.save(new User(organization, email, passwordEncoder.encode(PASSWORD), "Test User", role));
     }
