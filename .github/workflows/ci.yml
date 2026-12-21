@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: npx -y @redocly/cli@2 lint docs/openapi.yaml
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Tests and Checkstyle
+        run: ./mvnw -B -ntp verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Lint, test and build
+        run: |
+          npm ci
+          npm run lint
+          npm test --if-present
+          npm run build
+
+  # Does nothing until the ML service is added.
+  ml-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/ml-service
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Lint and test
+        if: hashFiles('src/ml-service/requirements.txt') != ''
+        run: |
+          pip install -r requirements.txt ruff pytest
+          ruff check .
+          pytest
