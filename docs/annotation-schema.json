@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Zhmblkhn/restaurant-review-analyzer/docs/annotation-schema.json",
+  "title": "ReviewLens Gold-Set Annotation Record",
+  "description": "Schema for a single annotated restaurant review in the ReviewLens gold set (#37).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "review_id",
+    "text",
+    "language",
+    "kk_no_diacritics",
+    "aspects",
+    "annotator_id"
+  ],
+  "properties": {
+    "review_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier of the review within the corpus."
+    },
+    "source_platform": {
+      "type": "string",
+      "description": "Origin tag of the review (e.g., partner_2gis, partner_google, sentirueval2015, kazsandra)."
+    },
+    "branch_external_id": {
+      "type": ["string", "null"],
+      "description": "Optional branch identifier when the review comes from a multi-branch export."
+    },
+    "rating": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Original 1-5 star rating if available; hidden during blind text annotation when possible."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cleaned review text shown to annotators."
+    },
+    "language": {
+      "type": "string",
+      "enum": ["ru", "kk", "mixed_ru_kk", "uncertain"],
+      "description": "Review-level language stratum."
+    },
+    "kk_no_diacritics": {
+      "type": "boolean",
+      "description": "True when Kazakh text is typed without Kazakh-specific Cyrillic letters on a Russian keyboard layout."
+    },
+    "aspects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "food",
+        "service",
+        "price",
+        "atmosphere",
+        "cleanliness",
+        "speed"
+      ],
+      "properties": {
+        "food": { "$ref": "#/$defs/aspectPolarity" },
+        "service": { "$ref": "#/$defs/aspectPolarity" },
+        "price": { "$ref": "#/$defs/aspectPolarity" },
+        "atmosphere": { "$ref": "#/$defs/aspectPolarity" },
+        "cleanliness": { "$ref": "#/$defs/aspectPolarity" },
+        "speed": { "$ref": "#/$defs/aspectPolarity" }
+      }
+    },
+    "annotator_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the annotator (e.g., annotator_1, annotator_2, adjudicated)."
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Optional note for sarcasm, slang, or adjudication rationale."
+    }
+  },
+  "$defs": {
+    "aspectPolarity": {
+      "type": ["string", "null"],
+      "enum": ["positive", "neutral", "negative", null],
+      "description": "Sentiment polarity for the aspect, or null when the aspect is not mentioned in the review."
+    }
+  }
+}
