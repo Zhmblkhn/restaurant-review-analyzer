@@ -37,6 +37,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler
+    ResponseEntity<ApiError> handle(ConflictException e) {
+        return error(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler
     ResponseEntity<ApiError> handle(BadCredentialsException e) {
         return error(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
