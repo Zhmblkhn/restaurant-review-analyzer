@@ -12,6 +12,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  mvc:
+    format:
+      date: iso
   servlet:
     multipart:
       max-file-size: 5MB
