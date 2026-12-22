@@ -28,6 +28,10 @@ The platform is specifically designed to process texts in Russian, Kazakh, and m
 
 Environment files, trained models and raw data dumps are not stored in the repository.
 
+## Documentation
+* [Literature Review (RU/KK/Mixed ABSA)](docs/research/literature-review.md) and [BibTeX Bibliography](docs/research/ReviewLens-literature.bib)
+* [Gold-Set Annotation Guide](docs/annotation-guide.md) and [Annotation JSON Schema](docs/annotation-schema.json)
+
 ## Local Startup
 Docker with Compose is required.
 
