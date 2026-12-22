@@ -33,18 +33,34 @@ class CleanReviewTextTests(unittest.TestCase):
             "Нашли через 2GIS меню на и почта",
         )
 
+    def test_removes_bare_links_and_preserves_trailing_punctuation(self) -> None:
+        self.assertEqual(
+            clean_review_text("Меню на https://cafe.kz/menu. Еда супер!"),
+            "Меню на. Еда супер!",
+        )
+        self.assertEqual(
+            clean_review_text("Ссылка: https://cafe.kz/menu."),
+            "Ссылка:.",
+        )
+        self.assertEqual(
+            clean_review_text("Смотрите cafe.kz/menu и 2gis.kz/astana, ждали 5 мин.ждали"),
+            "Смотрите и, ждали 5 мин.ждали",
+        )
+
     def test_cleans_html_tags_entities_and_keeps_comparisons(self) -> None:
         raw = (
-            "<p>Тағам &amp; сервис<br/><b>Өте&nbsp;дәмді</b></p>"
-            "<!-- internal note --> &lt;i&gt;супер&lt;/i&gt;"
+            '<p class="review">Тағам &amp; сервис<br/><b>Өте&nbsp;дәмді</b></p>'
+            '<!-- internal note --> &lt;i&gt;супер&lt;/i&gt; <a href="https://cafe.kz">меню</a>'
         )
         self.assertEqual(
             clean_review_text(raw),
-            "Тағам & сервис Өте дәмді супер",
+            "Тағам & сервис Өте дәмді супер меню",
         )
 
         math_text = "Ожидание < 10 минут, средний чек > 3500 тг"
         self.assertEqual(clean_review_text(math_text), math_text)
+        self.assertEqual(clean_review_text("a<b и c>d"), "a<b и c>d")
+        self.assertEqual(clean_review_text("a<b and c>d"), "a<b and c>d")
 
     def test_normalizes_repeated_punctuation_and_keeps_censored_stars(self) -> None:
         self.assertEqual(clean_review_text("Очень вкусно!!!!"), "Очень вкусно!")
