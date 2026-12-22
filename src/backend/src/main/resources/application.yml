@@ -16,6 +16,11 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 6MB
+  task:
+    scheduling:
+      # import and analysis must not wait for each other
+      pool:
+        size: 2
   jackson:
     property-naming-strategy: SNAKE_CASE
 
@@ -30,3 +35,8 @@ reviewlens:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   import:
     poll-delay: 2s
+  ml:
+    url: ${ML_SERVICE_URL:http://localhost:8000}
+    model-version: ${ML_MODEL_VERSION:}
+    timeout: 60s
+    poll-delay: 5s

@@ -47,6 +47,8 @@ public class Review {
     @Enumerated(EnumType.STRING)
     private ProcessingStatus processingStatus = ProcessingStatus.PENDING;
 
+    private int analysisAttempts;
+
     protected Review() {
     }
 
@@ -117,5 +119,13 @@ public class Review {
 
     public void setProcessingStatus(ProcessingStatus processingStatus) {
         this.processingStatus = processingStatus;
+    }
+
+    public int getAnalysisAttempts() {
+        return analysisAttempts;
+    }
+
+    public void setAnalysisAttempts(int analysisAttempts) {
+        this.analysisAttempts = analysisAttempts;
     }
 }
