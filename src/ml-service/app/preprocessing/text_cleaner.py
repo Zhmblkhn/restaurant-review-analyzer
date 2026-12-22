@@ -18,14 +18,37 @@ import unicodedata
 
 _ZERO_WIDTH_SPACE_RE = re.compile(r"[\u200b\u200c\u2060]")
 _INVISIBLE_STRIP_RE = re.compile(r"[\ufeff\xad\ufe0e\ufe0f]")
+_HTML_ATTR_PATTERN = (
+    r"""(?:\s+(?:[a-zA-Z_:][a-zA-Z0-9_.:-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)|hidden|nowrap))*\s*"""
+)
+_BLOCK_HTML_NAMES = (
+    r"(?:br|hr|p|div|li|ul|ol|tr|td|th|table|thead|tbody|h[1-6]|"
+    r"blockquote|section|article|header|footer|pre)"
+)
+_INLINE_HTML_NAMES = (
+    r"(?:a|abbr|b|bdi|bdo|big|cite|code|data|del|dfn|em|font|i|img|ins|kbd|label|"
+    r"mark|q|s|samp|small|span|strike|strong|sub|sup|time|tt|u|var|wbr)"
+)
 _BLOCK_HTML_TAG_RE = re.compile(
-    r"</?(?:br|p|div|li|ul|ol|tr|td|th|h[1-6]|blockquote|section|article|header|footer)\b[^>]*>",
+    rf"<(?:{_BLOCK_HTML_NAMES}{_HTML_ATTR_PATTERN}/?|/{_BLOCK_HTML_NAMES}\s*)>",
     re.IGNORECASE,
 )
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-_INLINE_HTML_TAG_RE = re.compile(r"</?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^>]*)?/?>")
+_INLINE_HTML_TAG_RE = re.compile(
+    rf"<(?:{_INLINE_HTML_NAMES}{_HTML_ATTR_PATTERN}/?|/{_INLINE_HTML_NAMES}\s*)>",
+    re.IGNORECASE,
+)
+_KNOWN_TLDS = (
+    r"(?:kz|ru|com|net|org|io|me|app|info|biz|co|uz|kg|by|ua|su|tv|online|site|store|rest|cafe)"
+)
+_SCHEMED_URL_PATTERN = r"(?:(?:https?|ftp|tg)://|www\.|mailto:)[^\s<>\"'()\[\]{}]+"
+_BARE_URL_PATTERN = (
+    rf"(?<![@\w.-])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{{0,61}}[a-zA-Z0-9])?\.)+{_KNOWN_TLDS}"
+    r"(?=$|[\s<>\"'()\[\]{}.,!?;:/])"
+    r"(?:/[^\s<>\"'()\[\]{}]*|[.,!?;:]+)?"
+)
 _URL_RE = re.compile(
-    r"(?:(?:https?|ftp|tg)://|www\.|mailto:)[^\s<>\"'()\[\]{}]+",
+    rf"(?P<lead>[ \t]*)(?P<url>{_SCHEMED_URL_PATTERN}|{_BARE_URL_PATTERN})",
     re.IGNORECASE,
 )
 _ELLIPSIS_RE = re.compile(r"\.{2,}|…+")
@@ -65,6 +88,24 @@ def _deduplicate_emojis(text: str) -> str:
     return _EMOJI_RUN_RE.sub(r"\1", text)
 
 
+def _replace_url(match: re.Match[str]) -> str:
+    """Strip matched URL while keeping any trailing sentence punctuation intact."""
+    lead = match.group("lead")
+    raw_url = match.group("url")
+    trimmed_url = raw_url.rstrip(".,!?;:")
+    if not trimmed_url:
+        return match.group(0)
+    trailing_punct = raw_url[len(trimmed_url) :]
+    if trailing_punct:
+        return trailing_punct
+    return " " if lead else ""
+
+
+def _strip_urls(text: str) -> str:
+    """Remove schemed and bare domain links without swallowing trailing sentence punctuation."""
+    return _URL_RE.sub(_replace_url, text)
+
+
 def clean_review_text(text: str | None) -> str:
     """Clean raw review text for Russian, Kazakh, and mixed-language analysis.
 
@@ -83,7 +124,7 @@ def clean_review_text(text: str | None) -> str:
     cleaned = _ZERO_WIDTH_SPACE_RE.sub(" ", cleaned)
     cleaned = _INVISIBLE_STRIP_RE.sub("", cleaned)
     cleaned = _strip_html(cleaned)
-    cleaned = _URL_RE.sub(" ", cleaned)
+    cleaned = _strip_urls(cleaned)
     cleaned = _normalize_punctuation(cleaned)
     cleaned = _deduplicate_emojis(cleaned)
     return _WHITESPACE_RE.sub(" ", cleaned).strip()
