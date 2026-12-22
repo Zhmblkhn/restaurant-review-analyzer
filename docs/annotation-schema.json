@@ -21,17 +21,22 @@
     },
     "source_platform": {
       "type": "string",
-      "description": "Origin tag of the review (e.g., partner_2gis, partner_google, sentirueval2015, kazsandra)."
+      "enum": ["2gis", "google", "dataset", "other"],
+      "description": "Origin platform code aligned with docs/openapi.yaml."
+    },
+    "dataset_name": {
+      "type": ["string", "null"],
+      "description": "External dataset identifier when source_platform is 'dataset' (e.g., sentirueval2015, kazsandra), or null otherwise."
     },
     "branch_external_id": {
       "type": ["string", "null"],
       "description": "Optional branch identifier when the review comes from a multi-branch export."
     },
     "rating": {
-      "type": ["integer", "null"],
+      "type": ["number", "null"],
       "minimum": 1,
       "maximum": 5,
-      "description": "Original 1-5 star rating if available; hidden during blind text annotation when possible."
+      "description": "Original 1-5 star rating (supports decimals such as 4.5 in 2GIS) if available; hidden during blind text annotation when possible."
     },
     "text": {
       "type": "string",

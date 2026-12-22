@@ -148,9 +148,10 @@ Many users type Kazakh on a Russian keyboard layout without `ә, ғ, қ, ң, ө,
 ```json
 {
   "review_id": "rev_0007",
-  "source_platform": "partner_2gis",
+  "source_platform": "2gis",
+  "dataset_name": null,
   "branch_external_id": "astana_branch_03",
-  "rating": 3,
+  "rating": 3.5,
   "text": "Кухня вкусная, бірақ үстелдері лас, дәретханасы да таза емес.",
   "language": "mixed_ru_kk",
   "kk_no_diacritics": false,
