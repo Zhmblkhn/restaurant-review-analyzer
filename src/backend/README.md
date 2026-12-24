@@ -4,7 +4,8 @@ Spring Boot REST API. Requires JDK 21, Maven is downloaded by the wrapper.
 
 ```
 ./mvnw spring-boot:run
-./mvnw test
+./mvnw test      # tests only
+./mvnw verify    # tests and Checkstyle, same as in CI
 ```
 
 On Windows use `mvnw.cmd`. The API starts on http://localhost:8080, check it with `GET /health`.
