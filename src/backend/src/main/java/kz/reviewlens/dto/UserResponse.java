@@ -10,6 +10,7 @@ public record UserResponse(
         String email,
         String fullName,
         Role role,
+        boolean enabled,
         OrganizationResponse organization,
         List<BranchAssignmentDto> branches) {
 
@@ -22,6 +23,6 @@ public record UserResponse(
                 .map(assignment -> new BranchAssignmentDto(assignment.getBranch().getId(), assignment.isCanImport()))
                 .toList();
         return new UserResponse(user.getId(), user.getEmail(), user.getFullName(), user.getRole(),
-                new OrganizationResponse(organization.getId(), organization.getName()), branches);
+                user.isEnabled(), new OrganizationResponse(organization.getId(), organization.getName()), branches);
     }
 }

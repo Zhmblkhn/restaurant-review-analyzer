@@ -92,6 +92,34 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /v1/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [users]
+      summary: Change the name or role of a user, or turn the user off
+      description: |
+        Owner and administrator only. Only the fields that are sent are changed.
+        A user who is turned off cannot log in, and their old tokens stop working.
+        Nobody can change their own role or turn themselves off.
+        When the role is no longer branch_manager, the assigned branches are removed.
+      operationId: updateUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateUserRequest' }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /v1/users/{id}/branches:
     parameters:
       - $ref: '#/components/parameters/Id'
@@ -205,6 +233,18 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [branches]
+      summary: Archive a branch
+      description: |
+        Owner and administrator only. The branch is not removed, it gets the archived status
+        and its reviews stay in the history. It can be made active again with PUT.
+      operationId: archiveBranch
+      responses:
+        '204':
+          description: Branch archived
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /v1/reviews:
     get:
@@ -276,6 +316,86 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AspectAnalytics' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/analytics/summary:
+    get:
+      tags: [analytics]
+      summary: Tone of the reviews of the selected branches and period
+      description: |
+        Not available to administrators. The tone of a review is overall_polarity of the model.
+        If the model left it empty, the tone comes from the aspects: more positive mentions give positive,
+        more negative give negative, an equal number gives neutral. Shares are counted from the reviews
+        that have a tone. An empty period returns zeros, and null shares and average rating.
+      operationId: getSentimentSummary
+      parameters:
+        - $ref: '#/components/parameters/BranchIds'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Aggregated tone
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SentimentSummary' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/analytics/trend:
+    get:
+      tags: [analytics]
+      summary: Tone of the reviews by day, week or month
+      description: |
+        Not available to administrators. The tone is counted as in /v1/analytics/summary.
+        Without from or to the trend starts at the first review and ends at the last one.
+        Every day, week or month of the period is returned, a period without reviews has zeros.
+        A week starts on Monday. At most 400 days, 260 weeks or 120 months.
+      operationId: getSentimentTrend
+      parameters:
+        - $ref: '#/components/parameters/BranchIds'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - name: interval
+          in: query
+          schema: { $ref: '#/components/schemas/TrendInterval' }
+      responses:
+        '200':
+          description: Points sorted by date
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SentimentTrend' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/analytics/weak-points:
+    get:
+      tags: [analytics]
+      summary: Aspects from the weakest to the strongest, with examples of negative reviews
+      description: |
+        Not available to administrators. Aspects are sorted by the share of negative mentions,
+        then by the number of negative mentions. Aspects without mentions in the period are left out.
+        few_mentions is true when the share is counted from less than 5 mentions.
+      operationId: getWeakPoints
+      parameters:
+        - $ref: '#/components/parameters/BranchIds'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - name: examples
+          in: query
+          description: Number of the newest negative reviews for every aspect
+          schema: { type: integer, minimum: 0, maximum: 10, default: 3 }
+      responses:
+        '200':
+          description: Aspects, the weakest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WeakPoint' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -554,12 +674,13 @@ components:
         can_import: { type: boolean }
     User:
       type: object
-      required: [id, email, full_name, role, organization, branches]
+      required: [id, email, full_name, role, enabled, organization, branches]
       properties:
         id: { type: integer, format: int64 }
         email: { type: string, format: email }
         full_name: { type: string }
         role: { $ref: '#/components/schemas/Role' }
+        enabled: { type: boolean, description: A user who is turned off cannot log in }
         organization: { $ref: '#/components/schemas/Organization' }
         branches:
           type: array
@@ -573,7 +694,22 @@ components:
         full_name: { type: string, maxLength: 255 }
         password: { type: string, format: password, minLength: 8, maxLength: 72 }
         role: { $ref: '#/components/schemas/Role' }
+    UpdateUserRequest:
+      type: object
+      properties:
+        full_name: { type: string, minLength: 1, maxLength: 255 }
+        role: { $ref: '#/components/schemas/Role' }
+        enabled: { type: boolean }
 
+    SourceLink:
+      type: object
+      required: [platform, external_id]
+      properties:
+        platform: { $ref: '#/components/schemas/Platform' }
+        external_id:
+          type: string
+          maxLength: 255
+          description: Id of the branch page on the platform, for example the firm id on 2GIS
     BranchRequest:
       type: object
       required: [external_code, name, address]
@@ -587,9 +723,13 @@ components:
         latitude: { type: [number, 'null'], minimum: -90, maximum: 90 }
         longitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
         status: { $ref: '#/components/schemas/BranchStatus' }
+        sources:
+          type: array
+          description: Not sent means the saved ids stay. An empty list removes them. One id per platform.
+          items: { $ref: '#/components/schemas/SourceLink' }
     Branch:
       type: object
-      required: [id, external_code, name, address, status]
+      required: [id, external_code, name, address, status, sources]
       properties:
         id: { type: integer, format: int64 }
         external_code: { type: string }
@@ -598,6 +738,9 @@ components:
         latitude: { type: [number, 'null'] }
         longitude: { type: [number, 'null'] }
         status: { $ref: '#/components/schemas/BranchStatus' }
+        sources:
+          type: array
+          items: { $ref: '#/components/schemas/SourceLink' }
     MapBranch:
       type: object
       required: [id, name, address, latitude, longitude, review_count]
@@ -680,6 +823,66 @@ components:
         aspects:
           type: array
           items: { $ref: '#/components/schemas/AspectStats' }
+    SentimentSummary:
+      type: object
+      required: [review_count, analyzed_count, positive, neutral, negative]
+      properties:
+        from: { type: [string, 'null'], format: date }
+        to: { type: [string, 'null'], format: date }
+        review_count: { type: integer, description: 'All reviews of the period, the sample size' }
+        analyzed_count: { type: integer }
+        average_rating: { type: [number, 'null'] }
+        positive: { type: integer }
+        neutral: { type: integer }
+        negative: { type: integer }
+        positive_share: { type: [number, 'null'] }
+        neutral_share: { type: [number, 'null'] }
+        negative_share: { type: [number, 'null'] }
+    TrendInterval:
+      type: string
+      enum: [day, week, month]
+      default: week
+    SentimentTrend:
+      type: object
+      required: [interval, points]
+      properties:
+        from: { type: [string, 'null'], format: date }
+        to: { type: [string, 'null'], format: date }
+        interval: { $ref: '#/components/schemas/TrendInterval' }
+        points:
+          type: array
+          items:
+            type: object
+            required: [period_start, review_count, positive, neutral, negative]
+            properties:
+              period_start: { type: string, format: date }
+              review_count: { type: integer }
+              average_rating: { type: [number, 'null'] }
+              positive: { type: integer }
+              neutral: { type: integer }
+              negative: { type: integer }
+    WeakPoint:
+      type: object
+      required: [code, mentions, positive, neutral, negative, negative_share, few_mentions, examples]
+      properties:
+        code: { $ref: '#/components/schemas/AspectCode' }
+        mentions: { type: integer }
+        positive: { type: integer }
+        neutral: { type: integer }
+        negative: { type: integer }
+        negative_share: { type: number }
+        few_mentions: { type: boolean }
+        examples:
+          type: array
+          items:
+            type: object
+            required: [review_id, review_date, platform, text]
+            properties:
+              review_id: { type: integer, format: int64 }
+              review_date: { type: string, format: date }
+              platform: { $ref: '#/components/schemas/Platform' }
+              rating: { type: [number, 'null'] }
+              text: { type: string }
     BranchAnalytics:
       type: object
       required: [branch_id, branch_name, analytics]
