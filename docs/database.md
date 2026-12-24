@@ -114,3 +114,4 @@ erDiagram
 - **`reviews.branch_id` repeats the branch of the source** so that filters by branch do not need a join. A composite foreign key does not let them differ.
 - **Fixed lists** (aspects, languages, roles) are `check` constraints with the same values as in `openapi.yaml`.
 - **Import queue.** `import_jobs` is also the queue for the background worker, a separate message broker is not needed. The uploaded file is deleted when the job is finished.
+- **Reports use the view `current_analyses`**, it keeps only the latest analysis of every review.
