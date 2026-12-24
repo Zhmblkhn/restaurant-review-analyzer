@@ -72,6 +72,29 @@ public class AnalyticsRepository {
                 ) m on true
             """;
 
+    /** The newest negative reviews of every aspect, at most perAspect for each. */
+    public List<ExampleRow> findNegativeExamples(Collection<Long> branchIds, LocalDate from, LocalDate to,
+                                                 int perAspect) {
+        return jdbc.sql("""
+                select * from (
+                    select ar.aspect_code, r.id as review_id, r.review_date, s.platform, r.rating, r.text,
+                           row_number() over (partition by ar.aspect_code
+                                              order by r.review_date desc, r.id desc) as place
+                    from reviews r
+                    join sources s on s.id = r.source_id
+                    join current_analyses a on a.review_id = r.id
+                    join aspect_results ar on ar.analysis_id = a.id and ar.polarity = 'negative'
+                """ + PERIOD_FILTER + """
+                      and r.text is not null
+                ) examples
+                where place <= :perAspect
+                order by aspect_code, place
+                """)
+                .param("branchIds", branchIds).param("from", from).param("to", to).param("perAspect", perAspect)
+                .query(ExampleRow.class)
+                .list();
+    }
+
     public ToneCount countTone(Collection<Long> branchIds, LocalDate from, LocalDate to) {
         return jdbc.sql(REVIEW_TONE + PERIOD_FILTER + """
                 )
@@ -122,6 +145,10 @@ public class AnalyticsRepository {
 
     public record ToneCount(int reviewCount, int analyzedCount, BigDecimal averageRating,
                             int positive, int neutral, int negative) {
+    }
+
+    public record ExampleRow(String aspectCode, Long reviewId, LocalDate reviewDate, String platform,
+                             BigDecimal rating, String text) {
     }
 
     public record DateRange(LocalDate first, LocalDate last) {

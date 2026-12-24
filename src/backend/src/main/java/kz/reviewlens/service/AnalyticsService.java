@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -15,12 +16,15 @@ import kz.reviewlens.dto.BranchAnalytics;
 import kz.reviewlens.dto.SentimentSummary;
 import kz.reviewlens.dto.SentimentTrend;
 import kz.reviewlens.dto.TrendInterval;
+import kz.reviewlens.dto.WeakPoint;
 import kz.reviewlens.exception.InvalidRequestException;
 import kz.reviewlens.model.AspectCode;
 import kz.reviewlens.model.Branch;
+import kz.reviewlens.model.Platform;
 import kz.reviewlens.repository.AnalyticsRepository;
 import kz.reviewlens.repository.AnalyticsRepository.AspectCount;
 import kz.reviewlens.repository.AnalyticsRepository.DateRange;
+import kz.reviewlens.repository.AnalyticsRepository.ExampleRow;
 import kz.reviewlens.repository.AnalyticsRepository.ToneCount;
 import kz.reviewlens.repository.AnalyticsRepository.Totals;
 import kz.reviewlens.security.CurrentUser;
@@ -33,6 +37,12 @@ public class AnalyticsService {
 
     private static final int MIN_COMPARED = 2;
     private static final int MAX_COMPARED = 10;
+    private static final int MAX_EXAMPLES = 10;
+    private static final int FEW_MENTIONS = 5;
+    private static final Map<String, AspectCode> ASPECTS = Arrays.stream(AspectCode.values())
+            .collect(Collectors.toMap(AspectCode::getCode, Function.identity()));
+    private static final Map<String, Platform> PLATFORMS = Arrays.stream(Platform.values())
+            .collect(Collectors.toMap(Platform::getCode, Function.identity()));
 
     private final AccessService access;
     private final AnalyticsRepository analytics;
@@ -111,6 +121,40 @@ public class AnalyticsService {
             case WEEK -> ChronoUnit.WEEKS.between(from, to) + 2;
             case MONTH -> ChronoUnit.MONTHS.between(from.withDayOfMonth(1), to.withDayOfMonth(1)) + 1;
         };
+    }
+
+    /**
+     * Aspects from the weakest to the strongest: by the share of negative mentions, then by their number.
+     * Aspects without mentions are left out, there is nothing to say about them.
+     */
+    public List<WeakPoint> getWeakPoints(CurrentUser user, List<Long> branchIds, LocalDate from, LocalDate to,
+                                         int examples) {
+        Period.check(from, to);
+        if (examples < 0 || examples > MAX_EXAMPLES) {
+            throw new InvalidRequestException("examples must be from 0 to " + MAX_EXAMPLES);
+        }
+        List<Long> selected = access.getSelectedBranches(user, branchIds).stream().map(Branch::getId).toList();
+        if (selected.isEmpty()) {
+            return List.of();
+        }
+        Map<String, List<WeakPoint.Example>> examplesByCode = examples == 0
+                ? Map.of()
+                : analytics.findNegativeExamples(selected, from, to, examples).stream()
+                        .collect(Collectors.groupingBy(ExampleRow::aspectCode, Collectors.mapping(
+                                row -> new WeakPoint.Example(row.reviewId(), row.reviewDate(),
+                                        PLATFORMS.get(row.platform()), row.rating(), row.text()),
+                                Collectors.toList())));
+        return analytics.countAspects(selected, from, to).stream()
+                .map(count -> {
+                    int mentions = count.positive() + count.neutral() + count.negative();
+                    return new WeakPoint(ASPECTS.get(count.code()), mentions, count.positive(),
+                            count.neutral(), count.negative(), share(count.negative(), mentions),
+                            mentions < FEW_MENTIONS, examplesByCode.getOrDefault(count.code(), List.of()));
+                })
+                .sorted(Comparator.comparing(WeakPoint::negativeShare).reversed()
+                        .thenComparing(Comparator.comparingInt(WeakPoint::negative).reversed())
+                        .thenComparing(point -> point.code().ordinal()))
+                .toList();
     }
 
     private AspectAnalytics calculate(List<Long> branchIds, LocalDate from, LocalDate to) {
