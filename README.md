@@ -28,10 +28,6 @@ The platform is specifically designed to process texts in Russian, Kazakh, and m
 
 Environment files, trained models and raw data dumps are not stored in the repository.
 
-## Documentation
-* [Literature Review (RU/KK/Mixed ABSA)](docs/research/literature-review.md) and [BibTeX Bibliography](docs/research/ReviewLens-literature.bib)
-* [Gold-Set Annotation Guide](docs/annotation-guide.md) and [Annotation JSON Schema](docs/annotation-schema.json)
-
 ## Local Startup
 Docker with Compose is required.
 
@@ -59,6 +55,8 @@ It adds two chains with branches, reviews and users. The password is `demo12345`
 | `owner2@demo.kz` | owner of the second chain |
 
 ## Documentation
+* [Literature Review (RU/KK/Mixed ABSA)](docs/research/literature-review.md) and [BibTeX Bibliography](docs/research/ReviewLens-literature.bib)
+* [Gold-Set Annotation Guide](docs/annotation-guide.md) and [Annotation JSON Schema](docs/annotation-schema.json)
 * [API contract](docs/openapi.yaml)
 * [ML service contract](docs/ml-service-api.yaml)
 * [CSV format](docs/csv-format.md)

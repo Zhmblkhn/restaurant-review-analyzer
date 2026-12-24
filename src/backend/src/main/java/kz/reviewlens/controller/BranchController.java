@@ -10,6 +10,7 @@ import kz.reviewlens.service.BranchService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,6 +52,13 @@ public class BranchController {
     public BranchResponse create(
             @AuthenticationPrincipal CurrentUser user, @Valid @RequestBody BranchRequest request) {
         return branchService.create(user, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAnyRole('OWNER', 'ADMINISTRATOR')")
+    public void archive(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
+        branchService.archive(user, id);
     }
 
     @PutMapping("/{id}")
