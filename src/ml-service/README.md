@@ -50,7 +50,9 @@ Each review is mapped to one of `ru`, `kk`, `mixed_ru_kk`, or `uncertain` (plus 
    - **`ru` / `kk`:** only one language's tokens are present, or an isolated single borrowed token appears inside a sentence dominated by the other language (*"Бешбармак отличный, рахмет!"* → `ru`; *"Официантты 20 минут күттік, чекте қате болды."* → `kk`).
    - **`mixed_ru_kk`:** both Russian and Kazakh contribute clause-level switches (at least one pure `ru` clause and one pure `kk` clause) or multi-word phrase switches (`ru_tokens >= 2`, `kk_tokens >= 2`, minority share ≥ 20%).
 
-### Benchmark Evaluation (200 Hand-Labeled Examples)
+### Development-Set Evaluation (200 Hand-Labeled Examples)
+
+> **This is a development set, not a held-out result.** The rules and these 200 examples were written together, so 100% is expected and only shows that the detector follows the annotation guide. Accuracy on unseen reviews will be reported separately on the gold set (`#39`, `#40`) once it is annotated, including reviews that mix in English (e.g. *"Плов норм, but expensive"* → `uncertain`).
 
 Evaluated in `tests/ml_tests/test_language_detection.py` against `tests/ml_tests/fixtures/language_detection_eval.jsonl` (**50 hand-labeled examples per class**, 200 total, covering standard RU, RU with Kazakh dish/courtesy loans, standard KK, KK with Russian hospitality loanwords, diacritic-free KK, Latin KK, inter/intra-sentential `mixed_ru_kk`, emoji/number-only, shared short cognates, and EN/TR/DE/FR/ZH/AR reviews):
 
