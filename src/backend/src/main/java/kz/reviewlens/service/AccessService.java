@@ -1,6 +1,9 @@
 package kz.reviewlens.service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import kz.reviewlens.model.Branch;
 import kz.reviewlens.model.Role;
 import kz.reviewlens.repository.BranchRepository;
@@ -33,6 +36,19 @@ public class AccessService {
                 .filter(branch -> branch.getId().equals(branchId))
                 .findFirst()
                 .orElseThrow(() -> new AccessDeniedException("No access to this branch"));
+    }
+
+    /** Returns the requested branches in the same order, or all visible ones if nothing is requested. */
+    public List<Branch> getSelectedBranches(CurrentUser user, List<Long> branchIds) {
+        List<Branch> visible = getVisibleBranches(user);
+        if (branchIds == null || branchIds.isEmpty()) {
+            return visible;
+        }
+        Map<Long, Branch> byId = visible.stream().collect(Collectors.toMap(Branch::getId, Function.identity()));
+        if (!byId.keySet().containsAll(branchIds)) {
+            throw new AccessDeniedException("No access to this branch");
+        }
+        return branchIds.stream().distinct().map(byId::get).toList();
     }
 
     public Branch getBranchForImport(CurrentUser user, Long branchId) {
