@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info:
+  title: ReviewLens ML service
+  version: 1.0.0
+  description: |
+    Internal API. Only the backend calls it, the port is not published outside Docker.
+
+    Aspect, polarity and language values are taken from openapi.yaml, they are not repeated here.
+servers:
+  - url: http://ml-service:8000
+security: []
+
+paths:
+  /predict:
+    post:
+      summary: Find aspects and their sentiment in a batch of reviews
+      operationId: predict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnalyzeRequest' }
+            example:
+              requested_model_version: null
+              reviews:
+                - id: '1'
+                  text: Тамақ дәмді, но ждали 30 минут.
+                  language_hint: mixed_ru_kk
+      responses:
+        '200':
+          description: One result for every review of the request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalyzeResponse' }
+              example:
+                model_version: tfidf-1
+                results:
+                  - id: '1'
+                    language: mixed_ru_kk
+                    overall_polarity: null
+                    aspects:
+                      - { code: food, polarity: positive, confidence: 0.91 }
+                      - { code: speed, polarity: negative, confidence: 0.86 }
+        '422':
+          description: Invalid request or unknown model version
+        '500':
+          description: The model failed. The backend sends the reviews again one by one, three attempts in total.
+
+components:
+  schemas:
+    AnalyzeRequest:
+      type: object
+      required: [reviews]
+      properties:
+        requested_model_version:
+          type: [string, 'null']
+          description: The default model of the service is used if it is null
+        reviews:
+          type: array
+          minItems: 1
+          maxItems: 16
+          items:
+            type: object
+            required: [id, text, language_hint]
+            properties:
+              id: { type: string }
+              text: { type: string, maxLength: 5000 }
+              language_hint: { $ref: 'openapi.yaml#/components/schemas/Language' }
+    AnalyzeResponse:
+      type: object
+      required: [model_version, results]
+      properties:
+        model_version: { type: string, maxLength: 100 }
+        results:
+          type: array
+          items:
+            type: object
+            required: [id, language, aspects]
+            properties:
+              id: { type: string }
+              language: { $ref: 'openapi.yaml#/components/schemas/Language' }
+              overall_polarity:
+                anyOf:
+                  - $ref: 'openapi.yaml#/components/schemas/Polarity'
+                  - type: 'null'
+              aspects:
+                type: array
+                description: Only aspects that are present in the text, each code at most once
+                items: { $ref: 'openapi.yaml#/components/schemas/AspectResult' }

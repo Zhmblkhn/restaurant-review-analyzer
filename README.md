@@ -35,12 +35,36 @@ Environment files, trained models and raw data dumps are not stored in the repos
 ## Local Startup
 Docker with Compose is required.
 
-1. Copy `.env.example` to `.env` and set your own `DB_PASSWORD`. If port 8080 or 5432 is busy, change `SERVER_PORT` or `DB_PORT`.
+1. Copy `.env.example` to `.env` and set your own `DB_PASSWORD` and `JWT_SECRET`. If port 8080 or 5432 is busy, change `SERVER_PORT` or `DB_PORT`.
 2. Run `docker compose up --build`.
 3. Open http://localhost:8080/health, the answer should be `{"status":"ok"}`.
 
 The database is stored in the `db_data` volume and survives restarts. `docker compose down` stops the services, `docker compose down -v` also deletes the data.
 The frontend and the ML service are in the `full` profile until their Dockerfiles are added: `docker compose --profile full up --build`.
+
+### Demo data
+Start the project, then run:
+
+```
+docker compose exec db sh -c 'psql -1 -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /demo/demo-data.sql'
+```
+
+It adds two chains with branches, reviews and users. The password is `demo12345`, running the command again does not create duplicates.
+
+| Email | Role |
+|---|---|
+| `owner@demo.kz` | owner |
+| `manager@demo.kz` | branch manager, branch BR-001 |
+| `admin@demo.kz` | administrator |
+| `owner2@demo.kz` | owner of the second chain |
+
+## Documentation
+* [API contract](docs/openapi.yaml)
+* [ML service contract](docs/ml-service-api.yaml)
+* [CSV format](docs/csv-format.md)
+* [Database schema](docs/database.md)
+* [Backend](src/backend/README.md)
+* [Contributing rules](CONTRIBUTING.md)
 
 ## System Prototype (UX)
 The interactive map-first prototype is available at the following link:

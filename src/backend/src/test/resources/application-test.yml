@@ -1,0 +1,6 @@
+DB_PASSWORD: test
+JWT_SECRET: secret_for_tests_only_0123456789_abcdef
+
+reviewlens:
+  jobs:
+    enabled: false
