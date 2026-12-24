@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import kz.reviewlens.dto.BranchAssignmentDto;
 import kz.reviewlens.dto.CreateUserRequest;
+import kz.reviewlens.dto.UpdateUserRequest;
 import kz.reviewlens.dto.UserResponse;
 import kz.reviewlens.exception.ConflictException;
 import kz.reviewlens.exception.InvalidRequestException;
@@ -63,11 +64,37 @@ public class UserService {
         }
     }
 
+    /**
+     * A user is turned off instead of deleted, so the history of imports keeps its author.
+     * Nobody can change their own role or turn themselves off, so the chain always keeps someone who can log in.
+     */
+    @Transactional
+    public UserResponse update(CurrentUser currentUser, Long userId, UpdateUserRequest request) {
+        User user = getUser(currentUser, userId);
+        if (user.getId().equals(currentUser.id()) && (request.role() != null || request.enabled() != null)) {
+            throw new InvalidRequestException("You cannot change your own role or turn yourself off");
+        }
+        if (request.fullName() != null) {
+            if (request.fullName().isBlank()) {
+                throw new InvalidRequestException("full_name must not be empty");
+            }
+            user.setFullName(request.fullName().strip());
+        }
+        if (request.role() != null && request.role() != user.getRole()) {
+            user.setRole(request.role());
+            if (request.role() != Role.BRANCH_MANAGER) {
+                user.getBranches().clear();
+            }
+        }
+        if (request.enabled() != null) {
+            user.setEnabled(request.enabled());
+        }
+        return UserResponse.from(user);
+    }
+
     @Transactional
     public UserResponse assignBranches(CurrentUser currentUser, Long userId, List<BranchAssignmentDto> assignments) {
-        User user = users.findById(userId)
-                .filter(found -> found.getOrganization().getId().equals(currentUser.organizationId()))
-                .orElseThrow(() -> new NotFoundException("User not found"));
+        User user = getUser(currentUser, userId);
         if (user.getRole() != Role.BRANCH_MANAGER) {
             throw new InvalidRequestException("Branches can be assigned only to a branch manager");
         }
@@ -82,5 +109,11 @@ public class UserService {
         user.getBranches().clear();
         user.getBranches().addAll(newAssignments);
         return UserResponse.from(user);
+    }
+
+    private User getUser(CurrentUser currentUser, Long userId) {
+        return users.findById(userId)
+                .filter(found -> found.getOrganization().getId().equals(currentUser.organizationId()))
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 }
