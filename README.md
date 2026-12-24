@@ -42,6 +42,12 @@ Docker with Compose is required.
 The database is stored in the `db_data` volume and survives restarts. `docker compose down` stops the services, `docker compose down -v` also deletes the data.
 The frontend and the ML service are in the `full` profile until their Dockerfiles are added: `docker compose --profile full up --build`.
 
+## Documentation
+* [API contract](docs/openapi.yaml)
+* [Database schema](docs/database.md)
+* [Backend](src/backend/README.md)
+* [Contributing rules](CONTRIBUTING.md)
+
 ## System Prototype (UX)
 The interactive map-first prototype is available at the following link:
 [Figma Prototype: ReviewLens](https://www.figma.com/proto/ipjaR2S6O2tREbeMLZ9ovc/ReviewLens-%E2%80%94-Astana-Branch-Analytics-UX-%7C-Bilingual-MVP?node-id=2-27&p=f&t=PothkLp4mmfbt0bp-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A2)
