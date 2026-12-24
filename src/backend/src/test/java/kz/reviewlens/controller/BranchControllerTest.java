@@ -1,6 +1,8 @@
 package kz.reviewlens.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -56,9 +58,60 @@ class BranchControllerTest extends ApiTest {
     }
 
     @Test
+    void deleteArchivesBranchAndKeepsReviews() throws Exception {
+        addReview(secondBranch, "r-1", 4);
+
+        deleteAs(owner, secondBranch).andExpect(status().isNoContent());
+
+        getAs(owner, "/v1/branches/" + secondBranch.getId())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("archived"));
+        assertThat(jdbc.queryForObject("select count(*) from reviews", Integer.class)).isOne();
+    }
+
+    @Test
+    void sourceIdsAreSavedAndReplaced() throws Exception {
+        createAs(owner, NEW_BRANCH.replace("}", """
+                , "sources": [{"platform": "google", "external_id": "ChIJ-turan"},
+                              {"platform": "2gis", "external_id": " 70000001 "}]}
+                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sources", hasSize(2)))
+                .andExpect(jsonPath("$.sources[0].platform").value("2gis"))
+                .andExpect(jsonPath("$.sources[0].external_id").value("70000001"));
+
+        updateAs(owner, firstBranch, """
+                {"external_code": "BR-1", "name": "Mangilik El", "address": "Mangilik El ave. 5",
+                 "sources": [{"platform": "2gis", "external_id": "70000002"}]}
+                """)
+                .andExpect(jsonPath("$.sources", hasSize(1)));
+        // without sources in the request the saved ids stay
+        updateAs(owner, firstBranch, """
+                {"external_code": "BR-1", "name": "Mangilik El", "address": "Mangilik El ave. 5"}
+                """)
+                .andExpect(jsonPath("$.sources[0].external_id").value("70000002"));
+        updateAs(owner, firstBranch, """
+                {"external_code": "BR-1", "name": "Mangilik El", "address": "Mangilik El ave. 5", "sources": []}
+                """)
+                .andExpect(jsonPath("$.sources", hasSize(0)));
+    }
+
+    @Test
+    void platformCanBeListedOnce() throws Exception {
+        createAs(owner, NEW_BRANCH.replace("}", """
+                , "sources": [{"platform": "2gis", "external_id": "1"}, {"platform": "2gis", "external_id": "2"}]}
+                """))
+                .andExpect(status().isBadRequest());
+        createAs(owner, NEW_BRANCH.replace("}", ", \"sources\": [{\"platform\": \"2gis\", \"external_id\": \" \"}]}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void managerCannotChangeBranches() throws Exception {
         createAs(manager, NEW_BRANCH).andExpect(status().isForbidden());
         updateAs(manager, firstBranch, NEW_BRANCH).andExpect(status().isForbidden());
+        deleteAs(manager, firstBranch).andExpect(status().isForbidden());
+        deleteAs(owner, foreignBranch).andExpect(status().isForbidden());
     }
 
     @Test
@@ -133,6 +186,10 @@ class BranchControllerTest extends ApiTest {
                 .header("Authorization", bearer(user))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
+    }
+
+    private ResultActions deleteAs(User user, Branch branch) throws Exception {
+        return mockMvc.perform(delete("/v1/branches/" + branch.getId()).header("Authorization", bearer(user)));
     }
 
     private ResultActions updateAs(User user, Branch branch, String body) throws Exception {

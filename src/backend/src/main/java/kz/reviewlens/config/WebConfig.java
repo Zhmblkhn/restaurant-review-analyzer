@@ -2,6 +2,7 @@ package kz.reviewlens.config;
 
 import java.util.Arrays;
 import java.util.function.Function;
+import kz.reviewlens.dto.TrendInterval;
 import kz.reviewlens.model.AspectCode;
 import kz.reviewlens.model.Language;
 import kz.reviewlens.model.Platform;
@@ -21,6 +22,8 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addConverter(String.class, Polarity.class, code -> find(Polarity.values(), Polarity::getCode, code));
         registry.addConverter(
                 String.class, AspectCode.class, code -> find(AspectCode.values(), AspectCode::getCode, code));
+        registry.addConverter(String.class, TrendInterval.class,
+                code -> find(TrendInterval.values(), TrendInterval::getCode, code));
     }
 
     private static <T> T find(T[] values, Function<T, String> getCode, String code) {

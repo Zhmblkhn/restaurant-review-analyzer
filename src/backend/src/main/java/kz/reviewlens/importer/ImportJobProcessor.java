@@ -22,7 +22,7 @@ public class ImportJobProcessor {
     @Transactional
     public void process(Long jobId) {
         ImportJob job = jobs.findById(jobId).orElseThrow();
-        ImportResult result = importer.importFile(job.getBranch(), queue.getFile(jobId));
+        ImportResult result = importer.importFile(job.getBranch(), jobId, queue.getFile(jobId));
         job.complete(result.accepted(), result.duplicates(), result.errors());
         queue.deleteFile(jobId);
     }

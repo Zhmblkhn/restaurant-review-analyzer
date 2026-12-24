@@ -15,11 +15,13 @@ public record ImportJobResponse(
         int rejected,
         String failureReason,
         Instant createdAt,
-        Instant finishedAt) {
+        Instant finishedAt,
+        AnalysisProgress analysis) {
 
-    public static ImportJobResponse from(ImportJob job) {
+    /** analysis is null until the job is finished, before that its reviews are not saved yet. */
+    public static ImportJobResponse from(ImportJob job, AnalysisProgress analysis) {
         return new ImportJobResponse(job.getId(), job.getBranch().getId(), job.getFileName(), job.getStatus(),
                 job.getTotal(), job.getAccepted(), job.getDuplicates(), job.getRejected(), job.getFailureReason(),
-                job.getCreatedAt(), job.getFinishedAt());
+                job.getCreatedAt(), job.getFinishedAt(), analysis);
     }
 }

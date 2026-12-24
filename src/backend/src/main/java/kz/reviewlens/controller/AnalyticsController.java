@@ -4,6 +4,10 @@ import java.time.LocalDate;
 import java.util.List;
 import kz.reviewlens.dto.AspectAnalytics;
 import kz.reviewlens.dto.BranchAnalytics;
+import kz.reviewlens.dto.SentimentSummary;
+import kz.reviewlens.dto.SentimentTrend;
+import kz.reviewlens.dto.TrendInterval;
+import kz.reviewlens.dto.WeakPoint;
 import kz.reviewlens.security.CurrentUser;
 import kz.reviewlens.service.AnalyticsService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,6 +35,38 @@ public class AnalyticsController {
             @RequestParam(required = false) LocalDate from,
             @RequestParam(required = false) LocalDate to) {
         return analyticsService.getAspects(user, branchIds, from, to);
+    }
+
+    @GetMapping("/summary")
+    @PreAuthorize("hasAnyRole('OWNER', 'BRANCH_MANAGER')")
+    public SentimentSummary summary(
+            @AuthenticationPrincipal CurrentUser user,
+            @RequestParam(name = "branch_id", required = false) List<Long> branchIds,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
+        return analyticsService.getSummary(user, branchIds, from, to);
+    }
+
+    @GetMapping("/trend")
+    @PreAuthorize("hasAnyRole('OWNER', 'BRANCH_MANAGER')")
+    public SentimentTrend trend(
+            @AuthenticationPrincipal CurrentUser user,
+            @RequestParam(name = "branch_id", required = false) List<Long> branchIds,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to,
+            @RequestParam(defaultValue = "week") TrendInterval interval) {
+        return analyticsService.getTrend(user, branchIds, from, to, interval);
+    }
+
+    @GetMapping("/weak-points")
+    @PreAuthorize("hasAnyRole('OWNER', 'BRANCH_MANAGER')")
+    public List<WeakPoint> weakPoints(
+            @AuthenticationPrincipal CurrentUser user,
+            @RequestParam(name = "branch_id", required = false) List<Long> branchIds,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to,
+            @RequestParam(defaultValue = "3") int examples) {
+        return analyticsService.getWeakPoints(user, branchIds, from, to, examples);
     }
 
     @GetMapping("/compare")

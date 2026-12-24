@@ -3,6 +3,8 @@ package kz.reviewlens.service;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
+import java.util.Map;
+import kz.reviewlens.dto.AnalysisProgress;
 import kz.reviewlens.dto.ImportJobDetailsResponse;
 import kz.reviewlens.dto.ImportJobResponse;
 import kz.reviewlens.exception.NotFoundException;
@@ -10,7 +12,9 @@ import kz.reviewlens.importer.ImportQueue;
 import kz.reviewlens.importer.ReviewCsvReader;
 import kz.reviewlens.model.Branch;
 import kz.reviewlens.model.ImportJob;
+import kz.reviewlens.model.ImportStatus;
 import kz.reviewlens.repository.ImportJobRepository;
+import kz.reviewlens.repository.ImportProgressRepository;
 import kz.reviewlens.repository.UserRepository;
 import kz.reviewlens.security.CurrentUser;
 import org.springframework.stereotype.Service;
@@ -29,14 +33,16 @@ public class ImportService {
     private final ImportQueue queue;
     private final ImportJobRepository jobs;
     private final UserRepository users;
+    private final ImportProgressRepository progress;
 
     public ImportService(AccessService access, ReviewCsvReader reader, ImportQueue queue, ImportJobRepository jobs,
-                         UserRepository users) {
+                         UserRepository users, ImportProgressRepository progress) {
         this.access = access;
         this.reader = reader;
         this.queue = queue;
         this.jobs = jobs;
         this.users = users;
+        this.progress = progress;
     }
 
     @Transactional
@@ -48,16 +54,28 @@ public class ImportService {
         ImportJob job = jobs.saveAndFlush(
                 new ImportJob(branch, users.getReferenceById(user.id()), getFileName(file)));
         queue.addFile(job.getId(), content);
-        return ImportJobResponse.from(job);
+        return ImportJobResponse.from(job, null);
     }
 
     public List<ImportJobResponse> getJobs(CurrentUser user, Long branchId) {
         access.getBranchForImport(user, branchId);
-        return jobs.findTop50ByBranchIdOrderByIdDesc(branchId).stream().map(ImportJobResponse::from).toList();
+        List<ImportJob> list = jobs.findTop50ByBranchIdOrderByIdDesc(branchId);
+        Map<Long, AnalysisProgress> progress = this.progress.getProgress(list.stream().map(ImportJob::getId).toList());
+        return list.stream().map(job -> ImportJobResponse.from(job, getProgress(job, progress))).toList();
     }
 
     public ImportJobDetailsResponse getJob(CurrentUser user, Long jobId) {
-        return ImportJobDetailsResponse.from(findJob(user, jobId));
+        ImportJob job = findJob(user, jobId);
+        return ImportJobDetailsResponse.from(job, getProgress(job, progress.getProgress(List.of(job.getId()))));
+    }
+
+    /** A finished job without new reviews has nothing to analyze, its analysis is finished at once. */
+    private AnalysisProgress getProgress(ImportJob job, Map<Long, AnalysisProgress> progress) {
+        if (job.getStatus() == ImportStatus.QUEUED || job.getStatus() == ImportStatus.RUNNING
+                || job.getStatus() == ImportStatus.FAILED) {
+            return null;
+        }
+        return progress.getOrDefault(job.getId(), AnalysisProgress.EMPTY);
     }
 
     public byte[] getErrorsCsv(CurrentUser user, Long jobId) {
