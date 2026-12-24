@@ -13,6 +13,10 @@ erDiagram
     branches ||--o{ reviews : receives
     reviews ||--o{ analyses : "is analyzed by"
     analyses ||--o{ aspect_results : contains
+    branches ||--o{ import_jobs : has
+    users ||--o{ import_jobs : starts
+    import_jobs ||--o| import_files : "waits with"
+    import_jobs ||--o{ import_job_errors : reports
 
     organizations {
         bigint id PK
@@ -76,6 +80,29 @@ erDiagram
         varchar polarity
         numeric confidence
     }
+    import_jobs {
+        bigint id PK
+        bigint branch_id FK
+        bigint created_by FK
+        varchar file_name
+        varchar status
+        int total
+        int accepted
+        int duplicates
+        int rejected
+        varchar failure_reason
+        timestamptz created_at
+        timestamptz finished_at
+    }
+    import_files {
+        bigint job_id PK, FK
+        bytea content
+    }
+    import_job_errors {
+        bigint job_id PK, FK
+        int row_number PK
+        varchar reason
+    }
 ```
 
 ## Decisions
@@ -86,3 +113,4 @@ erDiagram
 - **Duplicates.** A review with an external id is unique inside its source. A review without one is compared by the hash of its text, date and branch.
 - **`reviews.branch_id` repeats the branch of the source** so that filters by branch do not need a join. A composite foreign key does not let them differ.
 - **Fixed lists** (aspects, languages, roles) are `check` constraints with the same values as in `openapi.yaml`.
+- **Import queue.** `import_jobs` is also the queue for the background worker, a separate message broker is not needed. The uploaded file is deleted when the job is finished.

@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import kz.reviewlens.importer.ImportResult.RowError;
 import kz.reviewlens.model.Branch;
+import kz.reviewlens.model.ImportRowError;
 import kz.reviewlens.model.Platform;
 import kz.reviewlens.model.Source;
 import kz.reviewlens.repository.SourceRepository;
@@ -34,7 +34,7 @@ public class ReviewImporter {
     public ImportResult importFile(Branch branch, byte[] content) {
         List<CSVRecord> rows = reader.read(content);
         Map<Platform, Source> sourceCache = new EnumMap<>(Platform.class);
-        List<RowError> errors = new ArrayList<>();
+        List<ImportRowError> errors = new ArrayList<>();
         int accepted = 0;
         int duplicates = 0;
 
@@ -49,10 +49,10 @@ public class ReviewImporter {
                 }
             } catch (InvalidRowException e) {
                 // the header is row 1
-                errors.add(new RowError((int) record.getRecordNumber() + 1, e.getMessage()));
+                errors.add(new ImportRowError((int) record.getRecordNumber() + 1, e.getMessage()));
             }
         }
-        return new ImportResult(rows.size(), accepted, duplicates, errors.size(), errors);
+        return new ImportResult(accepted, duplicates, errors);
     }
 
     private Source getSource(Branch branch, Platform platform) {

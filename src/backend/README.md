@@ -51,3 +51,9 @@ Tests start their own PostgreSQL in Docker, so Docker has to be running.
 | Manage branches and users | yes | no | yes |
 
 A user never sees data of another chain. The user and the role are read from the database on every request, so a blocked account loses access at once. `AccessService` is the only place that decides which branches are available.
+
+## Import
+
+`POST /v1/import-jobs` checks the header, saves the file and answers right away with the job id. `ImportWorker` looks for queued jobs every two seconds and runs them one by one. Reviews and the job result are saved in one transaction, so a failed job leaves nothing behind. Jobs interrupted by a restart start again.
+
+The file format is described in [docs/csv-format.md](../../docs/csv-format.md).

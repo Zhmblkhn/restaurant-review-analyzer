@@ -4,7 +4,8 @@ spring:
   config:
     import: "optional:file:.env[.properties],optional:file:../../.env[.properties]"
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:reviewlens}
+    # review texts must not get into the logs together with database errors
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:reviewlens}?logServerErrorDetail=false
     username: ${DB_USER:reviewlens}
     password: ${DB_PASSWORD}
   jpa:
@@ -27,3 +28,5 @@ reviewlens:
     ttl: ${JWT_TTL:8h}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  import:
+    poll-delay: 2s
