@@ -55,6 +55,39 @@ class ImportControllerTest extends ApiTest {
     }
 
     @Test
+    void jobShowsAnalysisOfItsReviews() throws Exception {
+        upload(owner, firstBranch, TWO_REVIEWS).andExpect(status().isAccepted());
+        getJob(owner, 1).andExpect(jsonPath("$.analysis").isEmpty());
+        worker.processQueue();
+
+        getJob(owner, 1)
+                .andExpect(jsonPath("$.analysis.pending").value(2))
+                .andExpect(jsonPath("$.analysis.finished").value(false));
+
+        jdbc.update("update reviews set processing_status = 'analyzed' where external_id = 'r-1'");
+        jdbc.update("update reviews set processing_status = 'failed' where external_id is null");
+
+        getJob(owner, 1)
+                .andExpect(jsonPath("$.analysis.pending").value(0))
+                .andExpect(jsonPath("$.analysis.analyzed").value(1))
+                .andExpect(jsonPath("$.analysis.failed").value(1))
+                .andExpect(jsonPath("$.analysis.finished").value(true));
+    }
+
+    @Test
+    void repeatedImportHasNothingToAnalyze() throws Exception {
+        runImport(TWO_REVIEWS);
+        runImport(TWO_REVIEWS)
+                .andExpect(jsonPath("$.accepted").value(0))
+                .andExpect(jsonPath("$.analysis.pending").value(0))
+                .andExpect(jsonPath("$.analysis.finished").value(true));
+
+        mockMvc.perform(get("/v1/import-jobs?branch_id=" + firstBranch.getId()).header("Authorization", bearer(owner)))
+                .andExpect(jsonPath("$[0].analysis.pending").value(0))
+                .andExpect(jsonPath("$[1].analysis.pending").value(2));
+    }
+
+    @Test
     void savesValidRowsAndReportsOthers() throws Exception {
         runImport(TWO_REVIEWS + WRONG_ROW)
                 .andExpect(jsonPath("$.status").value("completed_with_errors"))

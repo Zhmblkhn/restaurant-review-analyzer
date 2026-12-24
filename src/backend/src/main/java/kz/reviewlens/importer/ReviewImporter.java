@@ -31,7 +31,7 @@ public class ReviewImporter {
     }
 
     @Transactional
-    public ImportResult importFile(Branch branch, byte[] content) {
+    public ImportResult importFile(Branch branch, Long jobId, byte[] content) {
         List<CSVRecord> rows = reader.read(content);
         Map<Platform, Source> sourceCache = new EnumMap<>(Platform.class);
         List<ImportRowError> errors = new ArrayList<>();
@@ -42,7 +42,7 @@ public class ReviewImporter {
             try {
                 ReviewRow row = parser.parse(record, branch.getExternalCode());
                 Source source = sourceCache.computeIfAbsent(row.platform(), platform -> getSource(branch, platform));
-                if (writer.save(row, source)) {
+                if (writer.save(row, source, jobId)) {
                     accepted++;
                 } else {
                     duplicates++;

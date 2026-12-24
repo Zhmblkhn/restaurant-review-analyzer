@@ -17,6 +17,7 @@ erDiagram
     users ||--o{ import_jobs : starts
     import_jobs ||--o| import_files : "waits with"
     import_jobs ||--o{ import_job_errors : reports
+    import_jobs |o--o{ reviews : adds
 
     organizations {
         bigint id PK
@@ -66,6 +67,7 @@ erDiagram
         varchar content_hash
         varchar processing_status
         int analysis_attempts
+        bigint import_job_id FK "null for old reviews"
     }
     analyses {
         bigint id PK
@@ -115,4 +117,5 @@ erDiagram
 - **`reviews.branch_id` repeats the branch of the source** so that filters by branch do not need a join. A composite foreign key does not let them differ.
 - **Fixed lists** (aspects, languages, roles) are `check` constraints with the same values as in `openapi.yaml`.
 - **Import queue.** `import_jobs` is also the queue for the background worker, a separate message broker is not needed. The uploaded file is deleted when the job is finished.
+- **`reviews.import_job_id`** shows which import added a review, so the job can show how far the analysis of its reviews is. If a job is deleted, its reviews stay.
 - **Reports use the view `current_analyses`**, it keeps only the latest analysis of every review.

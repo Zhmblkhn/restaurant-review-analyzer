@@ -9,10 +9,10 @@ public record ImportJobDetailsResponse(@JsonUnwrapped ImportJobResponse job, Lis
     public record RowError(int rowNumber, String reason) {
     }
 
-    public static ImportJobDetailsResponse from(ImportJob job) {
+    public static ImportJobDetailsResponse from(ImportJob job, AnalysisProgress analysis) {
         List<RowError> errors = job.getErrors().stream()
                 .map(error -> new RowError(error.getRowNumber(), error.getReason()))
                 .toList();
-        return new ImportJobDetailsResponse(ImportJobResponse.from(job), errors);
+        return new ImportJobDetailsResponse(ImportJobResponse.from(job, analysis), errors);
     }
 }

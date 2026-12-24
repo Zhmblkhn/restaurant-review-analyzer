@@ -906,6 +906,22 @@ components:
         failure_reason: { type: [string, 'null'] }
         created_at: { type: string, format: date-time }
         finished_at: { type: [string, 'null'], format: date-time }
+        analysis:
+          description: |
+            Analysis of the reviews this job added. They are sent to the ML service by themselves.
+            null while the job is queued or running, and for a failed job.
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/AnalysisProgress'
+    AnalysisProgress:
+      type: object
+      required: [pending, analyzed, failed, skipped, finished]
+      properties:
+        pending: { type: integer, description: Waiting for the model }
+        analyzed: { type: integer }
+        failed: { type: integer, description: The model could not analyze them after 3 attempts }
+        skipped: { type: integer, description: Reviews without text are not sent to the model }
+        finished: { type: boolean, description: True when no review of the job waits for the model }
     ImportRowError:
       type: object
       required: [row_number, reason]

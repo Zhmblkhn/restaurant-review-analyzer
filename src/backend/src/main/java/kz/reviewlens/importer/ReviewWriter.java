@@ -11,8 +11,9 @@ public class ReviewWriter {
 
     private static final String INSERT = """
             insert into reviews (source_id, branch_id, external_id, author, review_date, language, rating, text,
-                                 content_hash, processing_status)
-            values (:sourceId, :branchId, :externalId, :author, :date, :language, :rating, :text, :hash, :status)
+                                 content_hash, processing_status, import_job_id)
+            values (:sourceId, :branchId, :externalId, :author, :date, :language, :rating, :text, :hash, :status,
+                    :jobId)
             on conflict do nothing
             """;
 
@@ -23,7 +24,7 @@ public class ReviewWriter {
     }
 
     /** Returns false if this review is already saved. */
-    public boolean save(ReviewRow row, Source source) {
+    public boolean save(ReviewRow row, Source source, Long jobId) {
         Long branchId = source.getBranch().getId();
         ProcessingStatus status = row.text().isEmpty() ? ProcessingStatus.SKIPPED : ProcessingStatus.PENDING;
         return jdbc.sql(INSERT)
@@ -37,6 +38,7 @@ public class ReviewWriter {
                 .param("text", row.text())
                 .param("hash", ContentHash.of(row.text(), row.date(), branchId))
                 .param("status", status.getCode())
+                .param("jobId", jobId)
                 .update() == 1;
     }
 }
