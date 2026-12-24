@@ -205,6 +205,18 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [branches]
+      summary: Archive a branch
+      description: |
+        Owner and administrator only. The branch is not removed, it gets the archived status
+        and its reviews stay in the history. It can be made active again with PUT.
+      operationId: archiveBranch
+      responses:
+        '204':
+          description: Branch archived
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /v1/reviews:
     get:
@@ -574,6 +586,15 @@ components:
         password: { type: string, format: password, minLength: 8, maxLength: 72 }
         role: { $ref: '#/components/schemas/Role' }
 
+    SourceLink:
+      type: object
+      required: [platform, external_id]
+      properties:
+        platform: { $ref: '#/components/schemas/Platform' }
+        external_id:
+          type: string
+          maxLength: 255
+          description: Id of the branch page on the platform, for example the firm id on 2GIS
     BranchRequest:
       type: object
       required: [external_code, name, address]
@@ -587,9 +608,13 @@ components:
         latitude: { type: [number, 'null'], minimum: -90, maximum: 90 }
         longitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
         status: { $ref: '#/components/schemas/BranchStatus' }
+        sources:
+          type: array
+          description: Not sent means the saved ids stay. An empty list removes them. One id per platform.
+          items: { $ref: '#/components/schemas/SourceLink' }
     Branch:
       type: object
-      required: [id, external_code, name, address, status]
+      required: [id, external_code, name, address, status, sources]
       properties:
         id: { type: integer, format: int64 }
         external_code: { type: string }
@@ -598,6 +623,9 @@ components:
         latitude: { type: [number, 'null'] }
         longitude: { type: [number, 'null'] }
         status: { $ref: '#/components/schemas/BranchStatus' }
+        sources:
+          type: array
+          items: { $ref: '#/components/schemas/SourceLink' }
     MapBranch:
       type: object
       required: [id, name, address, latitude, longitude, review_count]
