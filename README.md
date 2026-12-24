@@ -35,7 +35,7 @@ Environment files, trained models and raw data dumps are not stored in the repos
 ## Local Startup
 Docker with Compose is required.
 
-1. Copy `.env.example` to `.env` and set your own `DB_PASSWORD`. If port 8080 or 5432 is busy, change `SERVER_PORT` or `DB_PORT`.
+1. Copy `.env.example` to `.env` and set your own `DB_PASSWORD` and `JWT_SECRET`. If port 8080 or 5432 is busy, change `SERVER_PORT` or `DB_PORT`.
 2. Run `docker compose up --build`.
 3. Open http://localhost:8080/health, the answer should be `{"status":"ok"}`.
 
