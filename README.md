@@ -42,6 +42,22 @@ Docker with Compose is required.
 The database is stored in the `db_data` volume and survives restarts. `docker compose down` stops the services, `docker compose down -v` also deletes the data.
 The frontend and the ML service are in the `full` profile until their Dockerfiles are added: `docker compose --profile full up --build`.
 
+### Demo data
+Start the project, then run:
+
+```
+docker compose exec db sh -c 'psql -1 -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /demo/demo-data.sql'
+```
+
+It adds two chains with branches, reviews and users. The password is `demo12345`, running the command again does not create duplicates.
+
+| Email | Role |
+|---|---|
+| `owner@demo.kz` | owner |
+| `manager@demo.kz` | branch manager, branch BR-001 |
+| `admin@demo.kz` | administrator |
+| `owner2@demo.kz` | owner of the second chain |
+
 ## Documentation
 * [API contract](docs/openapi.yaml)
 * [Database schema](docs/database.md)
