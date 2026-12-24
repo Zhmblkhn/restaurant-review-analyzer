@@ -33,6 +33,7 @@ Tests start their own PostgreSQL in Docker, so Docker has to be running.
 |---|---|
 | `controller` | REST endpoints |
 | `dto` | request and response bodies |
+| `importer` | reading and saving CSV files |
 | `security` | tokens and the current user |
 | `exception` | errors and their HTTP responses |
 | `config` | Spring configuration |
