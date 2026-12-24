@@ -60,6 +60,8 @@ It adds two chains with branches, reviews and users. The password is `demo12345`
 
 ## Documentation
 * [API contract](docs/openapi.yaml)
+* [ML service contract](docs/ml-service-api.yaml)
+* [CSV format](docs/csv-format.md)
 * [Database schema](docs/database.md)
 * [Backend](src/backend/README.md)
 * [Contributing rules](CONTRIBUTING.md)

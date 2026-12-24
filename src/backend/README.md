@@ -24,6 +24,8 @@ Copy `.env.example` to `.env` and set your own values before the first start.
 | `JWT_SECRET` | none | key for signing tokens, at least 32 characters, required |
 | `JWT_TTL` | 8h | token lifetime |
 | `CORS_ALLOWED_ORIGINS` | http://localhost:5173 | frontend addresses |
+| `ML_SERVICE_URL` | http://localhost:8000 | address of the ML service |
+| `ML_MODEL_VERSION` | empty | model to use, the default one if empty |
 
 Tests start their own PostgreSQL in Docker, so Docker has to be running.
 
@@ -31,6 +33,7 @@ Tests start their own PostgreSQL in Docker, so Docker has to be running.
 
 | Package | Contents |
 |---|---|
+| `analysis` | work with the ML service |
 | `controller` | REST endpoints |
 | `dto` | request and response bodies |
 | `importer` | reading and saving CSV files |
@@ -57,3 +60,11 @@ A user never sees data of another chain. The user and the role are read from the
 `POST /v1/import-jobs` checks the header, saves the file and answers right away with the job id. `ImportWorker` looks for queued jobs every two seconds and runs them one by one. Reviews and the job result are saved in one transaction, so a failed job leaves nothing behind. Jobs interrupted by a restart start again.
 
 The file format is described in [docs/csv-format.md](../../docs/csv-format.md).
+
+## Analysis
+
+Imported reviews have the status `pending`. `AnalysisWorker` sends them to the ML service in batches of 16 and saves the results. The contract is in [docs/ml-service-api.yaml](../../docs/ml-service-api.yaml).
+
+- If the service is down, reviews wait and nothing is lost.
+- If it answers with an error, the reviews are repeated one by one. After three attempts a review gets the status `failed`.
+- To send failed reviews again, run `update reviews set processing_status = 'pending', analysis_attempts = 0 where processing_status = 'failed'`.

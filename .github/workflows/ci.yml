@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: npx -y @redocly/cli@2 lint docs/openapi.yaml
+      - run: npx -y @redocly/cli@2 lint docs/openapi.yaml docs/ml-service-api.yaml
 
   backend:
     runs-on: ubuntu-latest

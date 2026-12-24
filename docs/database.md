@@ -65,6 +65,7 @@ erDiagram
         text text
         varchar content_hash
         varchar processing_status
+        int analysis_attempts
     }
     analyses {
         bigint id PK
