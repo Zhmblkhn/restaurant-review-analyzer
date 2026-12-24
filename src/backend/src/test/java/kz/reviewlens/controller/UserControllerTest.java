@@ -2,6 +2,7 @@ package kz.reviewlens.controller;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -76,6 +77,61 @@ class UserControllerTest extends ApiTest {
     void foreignBranchCannotBeAssigned() throws Exception {
         assignBranch(owner, manager, foreignBranch, false).andExpect(status().isForbidden());
         assignBranch(owner, administrator, firstBranch, false).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void userCanBeTurnedOff() throws Exception {
+        String token = bearer(manager);
+
+        update(administrator, manager, "{\"enabled\": false}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enabled").value(false));
+
+        mockMvc.perform(get("/v1/branches").header("Authorization", token)).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\": \"manager@example.com\", \"password\": \"" + PASSWORD + "\"}"))
+                .andExpect(status().isUnauthorized());
+
+        update(administrator, manager, "{\"enabled\": true}").andExpect(status().isOk());
+        mockMvc.perform(get("/v1/branches").header("Authorization", token)).andExpect(status().isOk());
+    }
+
+    @Test
+    void nameAndRoleCanBeChanged() throws Exception {
+        update(owner, manager, "{\"full_name\": \" Aidana \", \"role\": \"administrator\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.full_name").value("Aidana"))
+                .andExpect(jsonPath("$.role").value("administrator"))
+                // an administrator has no branches, the old assignment is removed
+                .andExpect(jsonPath("$.branches", hasSize(0)))
+                .andExpect(jsonPath("$.enabled").value(true));
+    }
+
+    @Test
+    void nobodyCanTurnOffThemselves() throws Exception {
+        update(administrator, administrator, "{\"enabled\": false}").andExpect(status().isBadRequest());
+        update(owner, owner, "{\"role\": \"branch_manager\"}").andExpect(status().isBadRequest());
+        update(owner, owner, "{\"full_name\": \"New Name\"}").andExpect(status().isOk());
+    }
+
+    @Test
+    void wrongUpdateIsRejected() throws Exception {
+        update(owner, manager, "{\"full_name\": \"  \"}").andExpect(status().isBadRequest());
+        update(owner, manager, "{\"role\": \"director\"}").andExpect(status().isBadRequest());
+        update(manager, manager, "{\"full_name\": \"Me\"}").andExpect(status().isForbidden());
+        mockMvc.perform(patch("/v1/users/999999")
+                        .header("Authorization", bearer(owner))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"enabled\": false}"))
+                .andExpect(status().isNotFound());
+    }
+
+    private ResultActions update(User user, User target, String body) throws Exception {
+        return mockMvc.perform(patch("/v1/users/" + target.getId())
+                .header("Authorization", bearer(user))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 
     private ResultActions create(User user, String body) throws Exception {
