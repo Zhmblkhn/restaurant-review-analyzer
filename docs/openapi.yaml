@@ -19,6 +19,7 @@ tags:
   - name: branches
   - name: reviews
   - name: analytics
+  - name: reports
   - name: import
 
 paths:
@@ -243,6 +244,31 @@ paths:
       responses:
         '204':
           description: Branch archived
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/branches/{id}/report:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [reports]
+      summary: All data of a branch report for a period
+      description: |
+        Not available to administrators. One object with the summary, the trend and the weak points
+        with 3 example reviews each, counted from the same reviews. Every export format is made from it.
+        The trend is by day for up to 62 days, by week for up to a year, by month for longer periods
+        or when from or to is not set.
+      operationId: getBranchReport
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Report data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchReport' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -883,6 +909,26 @@ components:
               platform: { $ref: '#/components/schemas/Platform' }
               rating: { type: [number, 'null'] }
               text: { type: string }
+    BranchReport:
+      type: object
+      required: [branch, generated_at, summary, trend, weak_points]
+      properties:
+        branch:
+          type: object
+          required: [id, external_code, name, address]
+          properties:
+            id: { type: integer, format: int64 }
+            external_code: { type: string }
+            name: { type: string }
+            address: { type: string }
+        from: { type: [string, 'null'], format: date }
+        to: { type: [string, 'null'], format: date }
+        generated_at: { type: string, format: date-time }
+        summary: { $ref: '#/components/schemas/SentimentSummary' }
+        trend: { $ref: '#/components/schemas/SentimentTrend' }
+        weak_points:
+          type: array
+          items: { $ref: '#/components/schemas/WeakPoint' }
     BranchAnalytics:
       type: object
       required: [branch_id, branch_name, analytics]
