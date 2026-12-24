@@ -320,6 +320,57 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/analytics/summary:
+    get:
+      tags: [analytics]
+      summary: Tone of the reviews of the selected branches and period
+      description: |
+        Not available to administrators. The tone of a review is overall_polarity of the model.
+        If the model left it empty, the tone comes from the aspects: more positive mentions give positive,
+        more negative give negative, an equal number gives neutral. Shares are counted from the reviews
+        that have a tone. An empty period returns zeros, and null shares and average rating.
+      operationId: getSentimentSummary
+      parameters:
+        - $ref: '#/components/parameters/BranchIds'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Aggregated tone
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SentimentSummary' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/analytics/trend:
+    get:
+      tags: [analytics]
+      summary: Tone of the reviews by day, week or month
+      description: |
+        Not available to administrators. The tone is counted as in /v1/analytics/summary.
+        Without from or to the trend starts at the first review and ends at the last one.
+        Every day, week or month of the period is returned, a period without reviews has zeros.
+        A week starts on Monday. At most 400 days, 260 weeks or 120 months.
+      operationId: getSentimentTrend
+      parameters:
+        - $ref: '#/components/parameters/BranchIds'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - name: interval
+          in: query
+          schema: { $ref: '#/components/schemas/TrendInterval' }
+      responses:
+        '200':
+          description: Points sorted by date
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SentimentTrend' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /v1/analytics/compare:
     get:
       tags: [analytics]
@@ -743,6 +794,44 @@ components:
         aspects:
           type: array
           items: { $ref: '#/components/schemas/AspectStats' }
+    SentimentSummary:
+      type: object
+      required: [review_count, analyzed_count, positive, neutral, negative]
+      properties:
+        from: { type: [string, 'null'], format: date }
+        to: { type: [string, 'null'], format: date }
+        review_count: { type: integer, description: 'All reviews of the period, the sample size' }
+        analyzed_count: { type: integer }
+        average_rating: { type: [number, 'null'] }
+        positive: { type: integer }
+        neutral: { type: integer }
+        negative: { type: integer }
+        positive_share: { type: [number, 'null'] }
+        neutral_share: { type: [number, 'null'] }
+        negative_share: { type: [number, 'null'] }
+    TrendInterval:
+      type: string
+      enum: [day, week, month]
+      default: week
+    SentimentTrend:
+      type: object
+      required: [interval, points]
+      properties:
+        from: { type: [string, 'null'], format: date }
+        to: { type: [string, 'null'], format: date }
+        interval: { $ref: '#/components/schemas/TrendInterval' }
+        points:
+          type: array
+          items:
+            type: object
+            required: [period_start, review_count, positive, neutral, negative]
+            properties:
+              period_start: { type: string, format: date }
+              review_count: { type: integer }
+              average_rating: { type: [number, 'null'] }
+              positive: { type: integer }
+              neutral: { type: integer }
+              negative: { type: integer }
     BranchAnalytics:
       type: object
       required: [branch_id, branch_name, analytics]

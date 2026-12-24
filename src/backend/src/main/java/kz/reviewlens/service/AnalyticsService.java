@@ -3,6 +3,7 @@ package kz.reviewlens.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -11,11 +12,16 @@ import java.util.stream.Collectors;
 import kz.reviewlens.dto.AspectAnalytics;
 import kz.reviewlens.dto.AspectAnalytics.AspectStats;
 import kz.reviewlens.dto.BranchAnalytics;
+import kz.reviewlens.dto.SentimentSummary;
+import kz.reviewlens.dto.SentimentTrend;
+import kz.reviewlens.dto.TrendInterval;
 import kz.reviewlens.exception.InvalidRequestException;
 import kz.reviewlens.model.AspectCode;
 import kz.reviewlens.model.Branch;
 import kz.reviewlens.repository.AnalyticsRepository;
 import kz.reviewlens.repository.AnalyticsRepository.AspectCount;
+import kz.reviewlens.repository.AnalyticsRepository.DateRange;
+import kz.reviewlens.repository.AnalyticsRepository.ToneCount;
 import kz.reviewlens.repository.AnalyticsRepository.Totals;
 import kz.reviewlens.security.CurrentUser;
 import org.springframework.stereotype.Service;
@@ -52,6 +58,59 @@ public class AnalyticsService {
                 .map(branch -> new BranchAnalytics(
                         branch.getId(), branch.getName(), calculate(List.of(branch.getId()), from, to)))
                 .toList();
+    }
+
+    public SentimentSummary getSummary(CurrentUser user, List<Long> branchIds, LocalDate from, LocalDate to) {
+        Period.check(from, to);
+        List<Long> selected = access.getSelectedBranches(user, branchIds).stream().map(Branch::getId).toList();
+        ToneCount tone = selected.isEmpty()
+                ? new ToneCount(0, 0, null, 0, 0, 0)
+                : analytics.countTone(selected, from, to);
+        int withTone = tone.positive() + tone.neutral() + tone.negative();
+        return new SentimentSummary(from, to, tone.reviewCount(), tone.analyzedCount(), tone.averageRating(),
+                tone.positive(), tone.neutral(), tone.negative(),
+                share(tone.positive(), withTone), share(tone.neutral(), withTone), share(tone.negative(), withTone));
+    }
+
+    /**
+     * Without from or to the trend starts at the first review and ends at the last one,
+     * so a new chain does not get a chart of empty years.
+     */
+    public SentimentTrend getTrend(CurrentUser user, List<Long> branchIds, LocalDate from, LocalDate to,
+                                   TrendInterval interval) {
+        Period.check(from, to);
+        List<Long> selected = access.getSelectedBranches(user, branchIds).stream().map(Branch::getId).toList();
+        if (selected.isEmpty()) {
+            return new SentimentTrend(from, to, interval, List.of());
+        }
+        if (from == null || to == null) {
+            DateRange range = analytics.getDateRange(selected);
+            if (range.first() == null) {
+                return new SentimentTrend(from, to, interval, List.of());
+            }
+            from = from == null ? range.first() : from;
+            to = to == null ? range.last() : to;
+            if (from.isAfter(to)) {
+                return new SentimentTrend(from, to, interval, List.of());
+            }
+        }
+        if (countPoints(from, to, interval) > interval.getMaxPoints()) {
+            throw new InvalidRequestException("The period is too long for interval " + interval.getCode()
+                    + ", choose a longer interval or a shorter period");
+        }
+        List<SentimentTrend.Point> points = analytics.getTrend(selected, from, to, interval.getCode()).stream()
+                .map(row -> new SentimentTrend.Point(row.periodStart(), row.reviewCount(), row.averageRating(),
+                        row.positive(), row.neutral(), row.negative()))
+                .toList();
+        return new SentimentTrend(from, to, interval, points);
+    }
+
+    private long countPoints(LocalDate from, LocalDate to, TrendInterval interval) {
+        return switch (interval) {
+            case DAY -> ChronoUnit.DAYS.between(from, to) + 1;
+            case WEEK -> ChronoUnit.WEEKS.between(from, to) + 2;
+            case MONTH -> ChronoUnit.MONTHS.between(from.withDayOfMonth(1), to.withDayOfMonth(1)) + 1;
+        };
     }
 
     private AspectAnalytics calculate(List<Long> branchIds, LocalDate from, LocalDate to) {
